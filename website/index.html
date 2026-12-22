@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DiskSora — Windows 磁盘分析与清理工具</title>
-  <meta name="description" content="用 DiskSora 查看磁盘占用，查找重复文件，管理 Windows 软件。提供 Windows x64 安装版和便携版。">
+  <!-- metadata -->
   <meta name="theme-color" content="#effaff">
   <link rel="icon" href="assets/disksora.svg">
   <link rel="stylesheet" href="style.css">
@@ -59,7 +58,7 @@
       <p class="meta">Windows x64 <b>·</b> <span data-en="Free to use">免费使用</span> <b>·</b> <span data-en="MIT license">MIT 许可</span></p>
       <figure>
         <button id="preview" aria-haspopup="dialog" aria-label="放大界面 / Enlarge preview">
-          <img id="screen" src="assets/zh-CN-light.webp" width="1280" height="710" fetchpriority="high" alt="DiskSora 磁盘占用界面，显示示例文件夹和旭日图">
+          <img id="screen" src="{{screen}}" width="1280" height="710" fetchpriority="high" alt="{{alt}}">
           <span><svg><use href="#zoom"/></svg></span>
         </button>
         <figcaption>
@@ -90,7 +89,7 @@
             <p data-en="Review files left behind after an uninstall. Move selected items to quarantine and restore them individually if needed.">卸载后先核对残留项目，选择需要隔离的内容。如果发现某个文件仍有用，可以从隔离区单独还原。</p>
           </details>
         </div>
-        <div class="illustration"><img src="assets/space-zh-CN.svg" alt="" width="420" height="218" loading="lazy"></div>
+        <div class="illustration"><img src="{{illustration}}" alt="" width="420" height="218" loading="lazy"></div>
       </div>
     </section>
 
@@ -117,6 +116,10 @@
     <section id="faq" class="content">
       <h2 data-en="Frequently asked questions">常见问题</h2>
       <details>
+        <summary data-en="What is DiskSora and which version should I download?">DiskSora 是什么？我应该下载哪个版本？</summary>
+        <p data-en="DiskSora is a free, open-source Windows x64 app for analyzing disk space, reviewing duplicate files and managing software. Choose the installer for Start menu access or the portable ZIP to run it from a folder. Both require administrator access.">DiskSora 是一款免费开源的 Windows x64 软件，可以分析磁盘空间、查找重复文件和管理软件。想从开始菜单启动，选择安装版。想解压后直接运行，选择便携版。两种版本均需要管理员权限。</p>
+      </details>
+      <details>
         <summary data-en="Does a scan delete my files?">扫描时会自动删除文件吗？</summary>
         <p data-en="Scanning lists results for you to review. Cleanup uses the Recycle Bin by default. Check paths before deleting permanently. Third-party uninstallers may delete files directly. Only quarantined items can be restored from DiskSora.">扫描只列出结果，清理前由你核对。清理默认使用回收站，永久删除前请确认路径。第三方卸载程序可能直接删除文件，DiskSora 只能还原实际隔离的项目。</p>
       </details>
@@ -137,6 +140,7 @@
   <footer class="wrap">
     <a class="brand" href="#top"><img src="assets/disksora.svg" width="29" height="29" alt="">DiskSora</a>
     <span>© timeroar</span>
+    <a id="other-language" href="{{language_url}}" lang="{{other}}" hreflang="{{other}}" data-en="简体中文">English</a>
     <a href="https://github.com/timeroar/DiskSora"><svg><use href="#github"/></svg>timeroar/DiskSora</a>
     <a href="https://github.com/timeroar/DiskSora/issues" data-en="Report an issue">问题反馈</a>
     <a href="https://github.com/timeroar/DiskSora/blob/main/LICENSE">MIT License</a>

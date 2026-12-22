@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://disksora.com/?lang=en">Website</a> · <a href="#features">Features</a> · <a href="#download">Download</a> · <a href="#updates">Updates</a> · <a href="#build-from-source">Build</a> · <a href="#docs">Docs</a>
+  <a href="https://disksora.com/en/">Website</a> · <a href="#features">Features</a> · <a href="#download">Download</a> · <a href="#updates">Updates</a> · <a href="#build-from-source">Build</a> · <a href="#docs">Docs</a>
 </p>
 
 <p align="center">

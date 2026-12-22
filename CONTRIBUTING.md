@@ -34,6 +34,12 @@ cargo +1.100.1-msvc build --locked -p disksora-desktop
 
 Some ignored tests need external media tools, access to the actual Recycle Bin, or a specific environment. Check their prerequisites individually. Use a disposable Windows VM for installer, elevation, and real uninstall tests.
 
+## Preview the website
+
+Edit the shared bilingual template in `website/index.html`. Use Python 3.10 or newer to run
+`python scripts/build-website.py`, then `python -m http.server 8080 --bind 127.0.0.1 --directory target/website`.
+Check both `/` and `/en/` with JavaScript disabled. The Pages workflow publishes this same output.
+
 ## Submit a patch
 
 Write an imperative subject that names the affected area. Use the body to explain why the change is needed and any relevant limitations. For example,
