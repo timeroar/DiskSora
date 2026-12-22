@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="218" viewBox="0 0 420 218" font-family="Segoe UI, Helvetica Neue, Arial, Microsoft YaHei, sans-serif">
+<style>
+:root {--base:#edf4f7;--paper:#fff;--ink:#15344a;--soft:#486678;--line:#d5e4eb;--teal:#007870;--mint:#d8f4ed;--blue:#465db7;--lilac:#e5eaff}
+@media (prefers-color-scheme:dark) {
+ :root {--base:#101f2a;--paper:#1b303e;--ink:#eff9fc;--soft:#adcad8;--line:#324959;--teal:#58ddc3;--mint:#163f41;--blue:#acbbff;--lilac:#2a385c}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .scan {animation:scan 6s ease-in-out infinite}
+ .edge {animation:pick 6s ease-in-out infinite}
+ @keyframes scan {0%,8%{opacity:0;transform:translateX(0)}15%,43%{opacity:.75}50%,100%{opacity:0;transform:translateX(345px)}}
+ @keyframes pick {0%,43%,96%,100%{opacity:0}53%,84%{opacity:1}}
+}
+</style>
+<rect x="0" y="0" width="420" height="218" rx="15" fill="var(--base)" />
+<text x="20" y="30" font-size="17" fill="var(--ink)" font-weight="650" text-anchor="start">Matching files</text><text x="399" y="30" font-size="15" fill="var(--soft)" font-weight="600" text-anchor="end">2 × 8 MiB</text>
+<rect x="18" y="46" width="384" height="69" rx="10" fill="var(--paper)" /><g transform="translate(30 56)">
+<rect width="64" height="49" rx="6" fill="#bdebf0"/>
+<circle cx="46" cy="13" r="7" fill="#ffb754"/>
+<path d="M0 34 20 12l22 25 9-11 13 12v5q0 6-6 6H6q-6 0-6-6Z" fill="#428a9c"/>
+<path d="M0 42 17 30l16 8 23-16 8 13v8q0 6-6 6H6q-6 0-6-6Z" fill="#096f6b"/>
+</g><text x="108" y="74" font-size="16" fill="var(--ink)" font-weight="600" text-anchor="start">Summit.jpg</text><text x="108" y="95" font-size="13" fill="var(--soft)" font-weight="500" text-anchor="start">Photos / 2026</text><rect x="290" y="65" width="97" height="31" rx="16" fill="var(--mint)" /><text x="338" y="86" font-size="14" fill="var(--teal)" font-weight="650" text-anchor="middle">Keep</text>
+<rect x="18" y="126" width="384" height="69" rx="10" fill="var(--paper)" /><g transform="translate(30 136)">
+<rect width="64" height="49" rx="6" fill="#bdebf0"/>
+<circle cx="46" cy="13" r="7" fill="#ffb754"/>
+<path d="M0 34 20 12l22 25 9-11 13 12v5q0 6-6 6H6q-6 0-6-6Z" fill="#428a9c"/>
+<path d="M0 42 17 30l16 8 23-16 8 13v8q0 6-6 6H6q-6 0-6-6Z" fill="#096f6b"/>
+</g><text x="108" y="154" font-size="16" fill="var(--ink)" font-weight="600" text-anchor="start">Summit.jpg</text><text x="108" y="175" font-size="13" fill="var(--soft)" font-weight="500" text-anchor="start">Downloads</text><rect x="290" y="145" width="97" height="31" rx="16" fill="var(--lilac)" /><text x="338" y="166" font-size="14" fill="var(--blue)" font-weight="650" text-anchor="middle">Review</text>
+<rect x="19" y="127" width="382" height="67" rx="10" fill="none" stroke="var(--blue)" stroke-width="2" class="edge"/><rect x="35" y="54" width="3" height="133" rx="2" fill="var(--teal)" class="scan" opacity="0"/>
+</svg>

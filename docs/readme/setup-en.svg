@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="44" viewBox="0 0 150 44" font-family="Segoe UI, Helvetica Neue, Arial, Microsoft YaHei, sans-serif">
+<rect x="1" y="1" width="148" height="42" rx="11" fill="#007b74"/>
+<path transform="translate(16 13) scale(.78)" fill="white" d="M2 2h8v8H2z M13 2h8v8h-8z M2 13h8v8H2z M13 13h8v8h-8z"/>
+<text x="88" y="27.3" text-anchor="middle" font-size="15" font-weight="600" fill="white">Installer EXE</text>
+</svg>

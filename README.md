@@ -1,47 +1,109 @@
-# Clearwell
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/clearwell-dark.svg">
+    <img src="docs/readme/clearwell-light.svg" width="900" alt="Clearwell">
+  </picture>
+  <br>
+  <strong>See where disk space goes. Choose what stays.</strong>
+</p>
 
-**Windows x64** · Rust + GPUI Kit · [Simplified Chinese](README.zh-CN.md) · [Releases](https://github.com/timeroar/clearwell/releases)
+<p align="center">
+  <strong>English</strong> &nbsp; / &nbsp; <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-Clearwell shows where your disk space goes. Explore a drive, compare duplicate files, or review what an uninstalled app left behind. You choose what to remove after the scan.
+<p align="center">
+  <a href="https://github.com/timeroar/clearwell/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="Clearwell v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+</p>
 
-![Disk usage by folder alongside a treemap of the selected drive](screenshots/gpui/disk-wide.png)
+<p align="center">
+  <a href="https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
+  &nbsp;
+  <a href="https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
+</p>
 
-## Install or run from a folder
+<p align="center">
+  <a href="#features">Features</a> · <a href="#download">Download</a> · <a href="#updates">Updates</a> · <a href="#build-from-source">Build</a> · <a href="#docs">Docs</a>
+</p>
 
-Download the Windows x64 package you want from [GitHub Releases](https://github.com/timeroar/clearwell/releases/latest). For a private repository, sign in with an account that has read access.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/studio-en-dark.png">
+    <img src="docs/readme/studio-en-light.png" width="900" alt="Clearwell disk usage view with the Studio folder tree and a sunburst chart">
+  </picture>
+</p>
 
-| Package | How to start | Where settings live |
-| --- | --- | --- |
-| Installer (`*-x64-setup.exe`) | Run the wizard, then open Clearwell from the Start menu. | Your Windows profile, under the existing `dupclean` application ID. |
-| Portable (`*-windows-x64-portable.zip`) | Extract the entire archive to a trusted, writable folder. Keep `Clearwell.portable` beside `dupclean.exe` and double-click the executable. | The `config` and `cache` folders beside the executable. A custom cache location takes precedence. |
+Clearwell is a Windows desktop app for exploring disk usage, comparing files, and managing software. Start with one folder. Review the results before you change anything.
 
-Both packages request administrator privileges. Portable mode also works with `.\dupclean.exe --portable`. System changes, installation tracking, quarantined items, and AI credentials can still be stored outside the portable folder.
+## Features
 
-## Choose a task
+Select a demo to see the actual interface. The demos use sample data.
 
-| Task | Where to start |
-| --- | --- |
-| Find large folders | Choose a drive or folder in [Overview](screenshots/gpui/overview.png) and explore the directory tree, treemap, or sunburst chart. |
-| Free up space | Review [large files](screenshots/gpui/big-files.png), empty files and folders, and temporary files. |
-| Organize media | [Compare duplicates](screenshots/gpui/duplicates.png) by hash or look for similar images, videos, and music. |
-| Inspect files | Check for broken files, incorrect extensions, invalid names, and broken links. Remove Exif data or optimize videos. |
-| Manage applications | Review [installed software](screenshots/gpui/software-list.png), updates, startup entries, and leftovers. Track installations and restore individual quarantined items. |
-| Repeat a scan | Save folders, exclusions, reference paths, and options in a [scan preset](screenshots/gpui/preset-editor.png). |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="screenshots/gpui/disk-wide.png"><img src="docs/readme/space-en.svg" width="400" alt="A treemap highlights Videos, which takes up half of Studio."></a>
+      <h3>Disk usage</h3>
+      <p>Find large folders on a treemap. Explore their contents in a sunburst chart.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="screenshots/gpui/duplicates.png"><img src="docs/readme/duplicates-en.svg" width="400" alt="Two copies of Summit.jpg appear in different folders."></a>
+      <h3>Duplicate files</h3>
+      <p>Compare file hashes and mark reference folders to protect the originals.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="screenshots/gpui/software-updates.png"><img src="docs/readme/updates-en.svg" width="400" alt="Two sample apps finish updating in sequence."></a>
+      <h3>Software updates</h3>
+      <p>Queue app updates, follow their progress, and check individual logs.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="screenshots/gpui/quarantine-items.png"><img src="docs/readme/restore-en.svg" width="400" alt="A quarantined file returns to its original folder."></a>
+      <h3>Quarantine</h3>
+      <p>Review leftovers after an uninstall and restore quarantined items one at a time.</p>
+    </td>
+  </tr>
+</table>
 
-**Start with a small folder.** Clearwell uses the Recycle Bin by default. Review paths and the copies you want to keep before deleting files permanently, replacing originals, or creating links. An application's own uninstaller may delete data directly. Clearwell can restore only items it quarantined.
+Compare similar images, videos, and music. Explore [large files](screenshots/gpui/big-files.png), temporary files, and empty files or folders. Check for broken files, incorrect extensions, invalid names, or broken links. Save folders, exclusions, and options as a [scan preset](screenshots/gpui/preset-editor.png).
 
-Video analysis and transcoding require FFmpeg and FFprobe. Set their paths in Settings or confirm a separate download. Update checks, downloads, package management, and optional AI analysis use the network. You configure the AI service and confirm before sending data.
+## Download
 
-## Update Clearwell
+Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/clearwell/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/clearwell/releases/latest). Sign in to GitHub with repository access if the release is private.
 
-Close other Clearwell instances. Open **Settings → General → About and updates** and select **Check for Clearwell updates**. This panel and Help also link to the [repository](https://github.com/timeroar/clearwell) and release history.
+- **[Installer](https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-x64-setup.exe)** — Run the setup wizard and open Clearwell from the Start menu. Settings stay in your Windows profile under the existing `dupclean` application ID.
+- **[Portable ZIP](https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `Clearwell.portable` next to `dupclean.exe` and double-click the executable. You can also run `.\dupclean.exe --portable`.
 
-Clearwell checks for a newer stable release only when asked. It downloads the matching package after you confirm and verifies it against `SHA256SUMS`. You can apply the update immediately or keep the verified package for later.
+Both builds request administrator privileges. The v0.1.2 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/clearwell/releases/download/v0.1.2/SHA256SUMS).
 
-- **Installed** — Clearwell opens the setup wizard and exits. Follow the wizard to finish the upgrade.
-- **Portable** — Clearwell replaces the executable and restarts, keeping settings and cache. If the new process fails to start, Clearwell tries to restore the previous executable.
+## Updates
+
+Close other instances and open **Settings → General → About and updates**. Select **Check for Clearwell updates**. The app checks for a newer stable release on request. After you confirm, it downloads the matching package and verifies its SHA-256 checksum.
+
+- **Installed** — Follow the setup wizard to finish the upgrade.
+- **Portable** — Clearwell replaces the executable and restarts. Settings and cache stay in place. If the new process fails to start, Clearwell tries to restore the previous executable.
+
+You can also keep the verified package for later. See the [release history](https://github.com/timeroar/clearwell/releases) for changes.
+
+## Before you clean up
+
+Clearwell uses the Recycle Bin by default. Check the paths and copies you want to keep before deleting permanently, replacing originals, or creating links. Third-party uninstallers can delete data directly. Clearwell can restore only the items it quarantined.
+
+<details>
+<summary><strong>Portable storage, media tools, and network access</strong></summary>
+
+Portable mode puts `config` and `cache` beside the executable unless you override the cache path. System changes, installation tracking, quarantined data, and AI credentials can still reside outside that folder.
+
+You can remove Exif data or optimize videos. Video analysis and transcoding require FFmpeg and FFprobe. Set their paths in Settings or confirm a separate download.
+
+Update checks, downloads, package management, and optional AI analysis use the network. You configure the AI service and confirm before sending data. Read the [security and privacy guide](SECURITY.md).
+
+</details>
 
 ## Build from source
+
+<details>
+<summary><strong>Windows prerequisites, commands, and packaging</strong></summary>
 
 Install Git, rustup, Visual Studio with Desktop development with C++, and the Windows SDK. Run these commands in PowerShell from the repository root.
 
@@ -59,10 +121,14 @@ cargo +1.100.1-msvc test --workspace --locked
 
 To build both packages, install NSIS 3 and run `.\scripts\package-desktop.ps1`. Look in `dist\clearwell-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
 
-## Project documentation
+</details>
 
-[Contributing](CONTRIBUTING.md) · [Code structure](docs/IMPLEMENTATION.md) · [Desktop testing](docs/GPUI.md) · [Release process](docs/RELEASE.md) · [Third-party notices](docs/THIRD_PARTY.md)
+## Docs
 
-[Security and privacy](SECURITY.md) · [Agent instructions](AGENTS.md)
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/IMPLEMENTATION.md) · [Desktop testing](docs/GPUI.md) · [Releases](docs/RELEASE.md) · [Agent instructions](AGENTS.md)
+
+[Security and privacy](SECURITY.md) · [Third-party notices](docs/THIRD_PARTY.md)
 
 Clearwell's original code is by **timeroar** and is available under the [MIT License](LICENSE). The scanning engine includes a modified version of czkawka_core. Software management includes code adapted from RID-Uninstaller. Each upstream project retains its own copyright and license.
+
+<p align="center"><a href="https://github.com/timeroar/clearwell">timeroar / clearwell</a> · <a href="https://github.com/timeroar/clearwell/releases">Release history</a> · <a href="README.zh-CN.md">简体中文</a></p>
