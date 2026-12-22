@@ -242,6 +242,7 @@
   "update.unpack": "SHA-256 校验通过。请先打开文件夹，退出 Clearwell 后手动解压并替换程序。\n{path}",
   "update.folder": "打开文件夹",
   "update.no_curl": "无法运行系统下载工具 curl。",
+  "update.auth_required": "访问此私有版本需要登录 GitHub。在 Windows 上，Clearwell 可自动使用本机 Git 保存的 GitHub 登录信息。如需仓库访问权限，请联系维护者。",
   "update.network": "无法获取发布信息或更新文件，请检查网络或稍后重试。",
   "update.invalid_release": "发布信息无效，已停止更新。",
   "update.missing_package": "新版本未提供匹配的 Windows x64 更新包。",

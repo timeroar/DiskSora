@@ -348,5 +348,6 @@
   "label.confirm_perm_title": "Confirm permanent delete",
   "btn.confirm_perm": "Confirm permanent delete",
   "status.clean_done": "Clean finished: ok {ok} / failed {fail}",
-  "label.confirm_dest_perm_hint": "Permanent delete selected. A second confirmation is required."
+  "label.confirm_dest_perm_hint": "Permanent delete selected. A second confirmation is required.",
+  "update.auth_required": "Sign in to GitHub to access this private release. On Windows, Clearwell can use your existing GitHub sign-in from Git. Contact the maintainer if you need repository access."
 }

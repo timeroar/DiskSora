@@ -589,6 +589,7 @@ impl Desktop {
                     t(match e {
                         Error::NoAddress => "update.no_address",
                         Error::NoCurl => "update.no_curl",
+                        Error::AuthRequired => "update.auth_required",
                         Error::Network => "update.network",
                         Error::InvalidRelease => "update.invalid_release",
                         Error::MissingPackage => "update.missing_package",

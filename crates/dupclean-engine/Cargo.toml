@@ -34,6 +34,7 @@ tempfile = { workspace = true }
 image = { workspace = true }
 rust-embed = { workspace = true }
 sha2 = "0.11"
+zeroize = "1"
 zip = { version = "8.6", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -45,7 +46,7 @@ lzma-rust2 = { version = "0.19", default-features = false, features = ["encoder"
 
 [target.'cfg(windows)'.dependencies]
 file-id = "0.2"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_Security"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_Security", "Win32_Security_Cryptography"] }
 
 [dev-dependencies]
 czkawka_core = { workspace = true, features = ["cloud-test"] }
