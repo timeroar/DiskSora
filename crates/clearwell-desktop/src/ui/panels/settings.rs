@@ -282,19 +282,29 @@ impl Desktop {
             .gap_3()
             .child(interface.child(setting("prefs.accent", palette, c)))
             .child(
-                group("file-text", "prefs.about", c).child(
-                    row()
-                        .flex_wrap()
-                        .child(grow().child(dupclean_engine::product_info()))
-                        .child(action("help", t("nav.help"), cx, |this, cx| {
-                            this.sheet = Some(Sheet::Help);
-                            cx.notify()
-                        }))
-                        .child(
-                            primary("update", t("update.check"), cx, Self::check_update)
-                                .disabled(self.running()),
-                        ),
-                ),
+                group("info", "prefs.about", c)
+                    .child(
+                        row()
+                            .flex_wrap()
+                            .child(grow().child(format!(
+                                "{}  ·  {}",
+                                dupclean_engine::product_info(),
+                                t(if self.config.portable_root.is_some() {
+                                    "update.portable"
+                                } else {
+                                    "update.installed"
+                                })
+                            )))
+                            .child(action("help", t("nav.help"), cx, |this, cx| {
+                                this.sheet = Some(Sheet::Help);
+                                cx.notify()
+                            }))
+                            .child(
+                                primary("update", t("update.check"), cx, Self::check_update)
+                                    .disabled(self.running()),
+                            ),
+                    )
+                    .child(repository_links(c, cx)),
             )
     }
 

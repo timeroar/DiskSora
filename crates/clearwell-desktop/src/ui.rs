@@ -178,6 +178,37 @@ fn action(
         .label(label)
         .on_click(cx.listener(move |this, _, _, cx| f(this, cx)))
 }
+fn repository_links(c: Colors, cx: &Context<Desktop>) -> Div {
+    let Some(url) = dupclean_engine::app_update::repository_url() else {
+        return row().child(t("update.github_pending"));
+    };
+    let link = |id: &'static str, label: String, url: String| {
+        row()
+            .id(id)
+            .cursor_pointer()
+            .text_color(c.accent)
+            .when(id == "repository", |d| d.child(icon("github", c.accent)))
+            .child(label)
+            .child(icon("external-link", c.muted))
+            .hover(|d| d.underline())
+            .on_click(cx.listener(move |this, _, _, cx| {
+                if open::that(&url).is_err() {
+                    this.status = t("update.open_error");
+                    cx.notify();
+                }
+            }))
+    };
+    row()
+        .flex_wrap()
+        .gap_4()
+        .child(link("repository", url.clone(), url.clone()))
+        .child(link(
+            "releases",
+            t("update.releases"),
+            format!("{url}/releases"),
+        ))
+}
+
 fn primary(
     id: &'static str,
     label: String,

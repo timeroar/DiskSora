@@ -56,7 +56,13 @@ try {
     $payload = Join-Path $stage "payload"
     [void][IO.Directory]::CreateDirectory($payload)
     Move-Item -LiteralPath $client -Destination $payload
-    Copy-Item -LiteralPath "LICENSE","packaging/windows/README.txt" -Destination $payload
+    if (Test-Path -LiteralPath "LICENSE") {
+        Copy-Item -LiteralPath "LICENSE" -Destination $payload
+    } else {
+        $license = ($metadata.packages | Where-Object name -eq "clearwell-desktop").license
+        [IO.File]::WriteAllText("$payload\LICENSE", "Clearwell $version - $license", [Text.UTF8Encoding]::new($false))
+    }
+    Copy-Item -LiteralPath "packaging/windows/README.txt" -Destination $payload
     $licenses = Join-Path $payload "licenses"
     Copy-Item -LiteralPath "licenses" -Destination $licenses -Recurse
     Copy-Item -LiteralPath "crates/clearwell-uninstall/NOTICE" -Destination "$licenses\RID-Uninstaller.txt"
@@ -64,9 +70,11 @@ try {
 
     $zip = Join-Path $out "Clearwell-$version-windows-x64-portable.zip"
     $setup = Join-Path $out "Clearwell-$version-x64-setup.exe"
-    Compress-Archive -Path "$payload\*" -DestinationPath $zip -Force
     & $compiler /V2 "/DAPP_VERSION=$version" "/DPAYLOAD=$payload" "/DSETUP_PATH=$setup" "packaging\windows\clearwell.nsi"
     if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+    # Only the ZIP receives the marker. Installed builds keep per-user settings.
+    [IO.File]::WriteAllText("$payload\Clearwell.portable", "Clearwell $version", [Text.UTF8Encoding]::new($false))
+    Compress-Archive -Path "$payload\*" -DestinationPath $zip -Force
     $sums = foreach ($file in $zip,$setup) {
         $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
         "$hash  $([IO.Path]::GetFileName($file))"

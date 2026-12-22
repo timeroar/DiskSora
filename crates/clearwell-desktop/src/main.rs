@@ -15,6 +15,7 @@ mod space_menu;
 #[cfg(windows)]
 mod space_shell;
 mod ui;
+mod updater;
 
 use disk::Disk;
 use dupclean_engine::{
@@ -680,8 +681,7 @@ fn check_broken_stop(path: PathBuf) {
 fn main() {
     #[cfg(windows)]
     space_shell::run_if_host();
-    let portable = std::env::args()
-        .any(|a| a == "--portable")
+    let portable = updater::portable()
         .then(|| std::env::current_exe().ok()?.parent().map(PathBuf::from))
         .flatten();
     let (mut cfg, theme) = preferences::load(portable);

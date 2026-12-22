@@ -20,6 +20,7 @@ pub enum Error {
     NoAddress,
     NoCurl,
     AuthRequired,
+    NoRelease,
     Network,
     InvalidRelease,
     MissingPackage,
@@ -104,7 +105,7 @@ fn check_with<T>(
     let path = dir.path().join("release.json");
     let url = format!("https://api.github.com/repos/{repo}/releases/latest");
     let status = fetch(&url, &path, METADATA_LIMIT, Auth::Anonymous)?;
-    // GitHub 也会用 404 隐藏私有仓库。只重试一次，认证后仍为 404 则按网络错误处理。
+    // GitHub 也会用 404 隐藏私有仓库。只重试一次，认证后仍为 404 时提示检查正式版及访问权限。
     let authenticated = matches!(status, 401 | 403 | 404);
     let status = if authenticated {
         let token = login().ok_or(Error::AuthRequired)?;
@@ -112,6 +113,9 @@ fn check_with<T>(
     } else {
         status
     };
+    if status == 404 {
+        return Err(Error::NoRelease);
+    }
     http_result(status)?;
     let json = fs::read(path).map_err(|_| Error::File)?;
     let release: Release = serde_json::from_slice(&json).map_err(|_| Error::InvalidRelease)?;
@@ -127,17 +131,12 @@ fn check_with<T>(
     }
 
     let find = |name: &str| release.assets.iter().find(|asset| asset.name == name);
-    let mut candidates = [
-        format!("Clearwell-{latest}-x64-setup.exe"),
-        format!("Clearwell-{latest}-windows-x64-portable.zip"),
-    ];
-    if portable {
-        candidates.reverse();
-    }
-    let package = candidates
-        .iter()
-        .find_map(|name| find(name))
-        .ok_or(Error::MissingPackage)?;
+    let filename = if portable {
+        format!("Clearwell-{latest}-windows-x64-portable.zip")
+    } else {
+        format!("Clearwell-{latest}-x64-setup.exe")
+    };
+    let package = find(&filename).ok_or(Error::MissingPackage)?;
     let sums = find(SUMS).ok_or(Error::MissingChecksum)?;
     // 只用配置的仓库、稳定版标签、白名单文件名和数字 ID，不采用 JSON 里的 URL。
     let asset_url = |asset: &Asset| {
@@ -164,6 +163,21 @@ fn check_with<T>(
     }))
 }
 
+/// Keep the package read-only through handoff, including the confirmation dialog.
+#[derive(Debug)]
+pub struct VerifiedPackage {
+    pub path: PathBuf,
+    pub file: fs::File,
+    directory: tempfile::TempDir,
+}
+
+impl VerifiedPackage {
+    pub fn keep(self) -> PathBuf {
+        let _ = self.directory.keep();
+        self.path
+    }
+}
+
 impl Update {
     pub fn filename(&self) -> &str {
         &self.filename
@@ -171,6 +185,10 @@ impl Update {
 
     /// 必须在用户确认后调用。校验前使用 .part，失败时连同临时目录一起清理。
     pub fn download(&self) -> Result<PathBuf, Error> {
+        self.download_verified().map(VerifiedPackage::keep)
+    }
+
+    pub fn download_verified(&self) -> Result<VerifiedPackage, Error> {
         self.download_with(auth::load, fetch)
     }
 
@@ -178,7 +196,7 @@ impl Update {
         &self,
         login: impl FnOnce() -> Option<T>,
         mut fetch: impl FnMut(&str, &Path, u64, Auth<'_, T>) -> Result<u16, Error>,
-    ) -> Result<PathBuf, Error> {
+    ) -> Result<VerifiedPackage, Error> {
         // 确认后才重新读取登录信息，两项资产共用，用完即清零。
         let token = if self.authenticated {
             Some(login().ok_or(Error::AuthRequired)?)
@@ -206,9 +224,25 @@ impl Update {
         }
         let path = dir.path().join(&self.filename);
         fs::rename(partial, &path).map_err(|_| Error::File)?;
-        // 用户需要先退出 Clearwell，退出后仍须能手动运行安装包或解压。
-        let _ = dir.keep();
-        Ok(path)
+        let mut options = fs::OpenOptions::new();
+        options.read(true);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            options.share_mode(1); // FILE_SHARE_READ
+        }
+        let file = options.open(&path).map_err(|_| Error::File)?;
+        if !sha256_file(&path)
+            .map_err(|_| Error::File)?
+            .eq_ignore_ascii_case(expected)
+        {
+            return Err(Error::Mismatch);
+        }
+        Ok(VerifiedPackage {
+            path,
+            file,
+            directory: dir,
+        })
     }
 }
 
@@ -393,7 +427,7 @@ mod tests {
         for (initial, retry, expected) in [
             (401, 401, Error::AuthRequired),
             (403, 403, Error::AuthRequired),
-            (404, 404, Error::Network),
+            (404, 404, Error::NoRelease),
             (404, 503, Error::Network),
         ] {
             let mut calls = 0;
@@ -485,6 +519,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(calls, 2);
+        let path = path.keep();
         assert!(path.ends_with(ZIP));
         assert_eq!(fs::read(&path).unwrap(), b"abc");
         fs::remove_dir_all(path.parent().unwrap()).unwrap();
@@ -574,10 +609,12 @@ mod tests {
             fixture("v0.11.0", &[ZIP, SETUP, SUMS], false).unwrap_err(),
             Error::MissingPackage
         );
-        assert!(matches!(
-            fixture("v0.10.0", &[ZIP, SUMS], false),
-            Ok(Check::Available(_))
-        ));
+        for (portable, other) in [(true, SETUP), (false, ZIP)] {
+            assert_eq!(
+                fixture("v0.10.0", &[other, SUMS], portable).unwrap_err(),
+                Error::MissingPackage
+            );
+        }
         assert_eq!(checksum(&format!("{ABC} *{ZIP}\r\n"), ZIP), Ok(ABC));
         for invalid in [
             format!("{ABC}  {ZIP}.bak"),
@@ -626,7 +663,7 @@ mod tests {
                 Ok(200)
             });
             if content == "abc" {
-                let path = result.unwrap();
+                let path = result.unwrap().keep();
                 assert_eq!(path, dir.join(SETUP));
                 assert_eq!(fs::read(path).unwrap(), b"abc");
                 fs::remove_dir_all(dir).unwrap();

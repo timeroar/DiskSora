@@ -1,9 +1,7 @@
 use super::*;
 use component::input::InputState;
 use dupclean_engine::{
-    VERSION,
-    app_update::{self, Check, Error},
-    cache,
+    VERSION, cache,
     external_tools::{self as ext, ExternalTool::Ffmpeg},
 };
 
@@ -211,14 +209,8 @@ impl Desktop {
                 let mut tools = ToolKind::all().to_vec();
                 tools.sort_by_key(|k| Some(*k) != self.current());
                 body = body
-                    .child(row().child(format!("Clearwell  {VERSION}")).when_some(
-                        app_update::repository_url(),
-                        |r, url| {
-                            r.child(action("github", "GitHub", cx, move |_, _| {
-                                let _ = open::that(&url);
-                            }))
-                        },
-                    ))
+                    .child(format!("Clearwell  {VERSION}"))
+                    .child(repository_links(c, cx))
                     .child(div().flex_none().child(t("help.common")));
                 for k in tools {
                     body = body
@@ -579,56 +571,6 @@ impl Desktop {
                 }
             }));
         }
-    }
-    pub(super) fn check_update(&mut self, cx: &mut Context<Self>) {
-        let portable = self.config.portable_root.is_some();
-        self.run(cx, move || {
-            let err = |e| {
-                anyhow::anyhow!(
-                    "{}",
-                    t(match e {
-                        Error::NoAddress => "update.no_address",
-                        Error::NoCurl => "update.no_curl",
-                        Error::AuthRequired => "update.auth_required",
-                        Error::Network => "update.network",
-                        Error::InvalidRelease => "update.invalid_release",
-                        Error::MissingPackage => "update.missing_package",
-                        Error::MissingChecksum => "update.missing_checksum",
-                        Error::Mismatch => "update.mismatch",
-                        Error::File => "update.file_error",
-                    })
-                )
-            };
-            match app_update::check(portable).map_err(err)? {
-                Check::Current => Ok(Outcome::Info(i18n::tf(
-                    "update.current",
-                    &[("version", VERSION)],
-                ))),
-                Check::Available(update) => {
-                    if !operations::confirm(
-                        &t("update.download"),
-                        &i18n::tf("update.offer", &[("file", update.filename())]),
-                    ) {
-                        return Ok(Outcome::Info(t("btn.cancel")));
-                    }
-                    let path = update.download().map_err(err)?;
-                    let message = i18n::tf(
-                        if path.extension().is_some_and(|e| e == "zip") {
-                            "update.unpack"
-                        } else {
-                            "update.install"
-                        },
-                        &[("path", &path.display().to_string())],
-                    );
-                    if operations::confirm(&t("update.folder"), &message)
-                        && let Some(dir) = path.parent()
-                    {
-                        open::that(dir)?
-                    }
-                    Ok(Outcome::Info(message))
-                }
-            }
-        })
     }
 }
 
