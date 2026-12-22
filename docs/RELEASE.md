@@ -1,36 +1,44 @@
-# Windows x64 发布清单
+# Windows x64 releases and updates
 
-发布维护者为 timeroar。仓库默认不会自动公开版本。当前使用 GPUI Kit 客户端，同一个 MSVC 构建同时生成安装包和便携包。
+## Build the packages
 
-## 本地打包
-
-准备 [README 中的构建环境](../README.md)、Windows SDK 中的 `mt.exe` 和 NSIS 3。在 PowerShell 中执行以下命令。
+Install Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Windows SDK, and NSIS 3. Run these commands from the repository root in PowerShell.
 
 ```powershell
-.\scripts\package-desktop.ps1
-Get-Content .\dist\clearwell-0.1.0\SHA256SUMS
-Get-FileHash .\dist\clearwell-0.1.0\Clearwell-* -Algorithm SHA256
+.\scripts\package-desktop.ps1 -Tag v0.1.2
+Get-Content .\dist\clearwell-0.1.2\SHA256SUMS
+Get-FileHash .\dist\clearwell-0.1.2\Clearwell-* -Algorithm SHA256
 ```
 
-示例使用 0.1.0。脚本从工作区读取版本，可传入 `-Tag v0.1.0` 强制匹配。产物位于 `dist\clearwell-<版本>\`。
+Replace `0.1.2` with the workspace version from `Cargo.toml`. The script rejects a mismatched tag. Both packages use the same GPUI executable with a verified administrator manifest and PerMonitorV2 DPI awareness.
 
-| 文件 | 用途 |
+| File | Purpose |
 | --- | --- |
-| `Clearwell-<版本>-x64-setup.exe` | NSIS 安装包，注册开始菜单快捷方式和系统卸载入口 |
-| `Clearwell-<版本>-windows-x64-portable.zip` | 便携包，解压后运行 `.\dupclean.exe --portable` |
-| `SHA256SUMS` | 两份产物的 SHA-256 |
+| `Clearwell-<version>-x64-setup.exe` | Installs to `Program Files\Clearwell` and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
+| `Clearwell-<version>-windows-x64-portable.zip` | Extract to a trusted, writable folder. Leave `Clearwell.portable` beside `dupclean.exe`. |
+| `SHA256SUMS` | Lists both package hashes. Recalculate them after signing or repackaging. |
 
-打包脚本只调整暂存副本的提权清单，并回读验证管理员权限与 PerMonitorV2。两种交付形式使用同一组程序和许可文件。修改程序签名或重新封装后必须重新生成校验值。
+## Check the update path
 
-## 首次公开前
+Open **Settings → General → About and updates**. The updater uses the system curl over HTTPS to check the latest stable release of `timeroar/clearwell` on request. It accepts only a higher stable semantic version and the matching package type.
 
-- [ ] 检查待公开的源文件、历史提交、提交邮箱、日志和图片。仅公开源码快照时，在全新目录解压经核对的源码包并初始化新仓库，避免携带内部历史。
-- [ ] 依照[第三方声明](THIRD_PARTY.md)完成依赖分发审查，补齐对应源码、构建材料和必要的通知。核实仓库私密报告渠道。
-- [ ] 运行[贡献指南](../CONTRIBUTING.md)中的测试和桌面回归，记录跳过项。按[交互清单](GPUI.md)验证 Windows 10/11 的小窗口、缩放、多语言、整卷扫描、停止、文件保护和配置兼容。
-- [ ] 在可还原的 Windows 虚拟机验证全新安装、升级、快捷方式、卸载后用户数据保留、便携启动及提权。单独核验真实第三方卸载、软件更新、重启提示和隔离还原。
-- [ ] 本机 Rust 编译产物可能含用户名与构建路径。使用干净的构建环境生成对外版本，检查程序内的路径、调试信息和密钥后再上传。
-- [ ] 确认正式仓库后，按需在 `crates/dupclean-engine/src/app_update.rs` 设置 `GITHUB_REPO` 为 `Some("owner/repo")` 并重新编译。默认 `None` 不会查找远程版本。
+Private repositories require read access. When anonymous access fails, Windows can use the saved GitHub login from Git, an existing DPAPI configuration, or `CLEARWELL_GITHUB_TOKEN`. Keep credentials out of source files, logs, and packages.
 
-## 草稿发布
+After the user confirms, Clearwell downloads the package and checks it against `SHA256SUMS`. It discards failed downloads. The user can save a verified package for later or apply it immediately.
 
-只有维护者确认上述事项后，才将仓库变量 `CLEARWELL_RELEASE_ENABLED` 设置为 `true`，并由受信任的维护者创建与工作区版本匹配的 `v<版本>` 标签。[工作流](../.github/workflows/release.yml)使用 Windows runner 构建、校验并上传到 GitHub Release 草稿。正式公开前再次复核文件、签名、哈希与版本说明。
+- The installed edition starts the setup wizard and exits. If the user cancels setup, they can reopen the previous version.
+- The portable edition reads only `dupclean.exe` from the ZIP root. It keeps settings and cache, saves the previous executable as `dupclean.exe.previous`, and attempts to restore it if the new process fails to launch. The next update replaces this backup. Close all instances before manually restoring the backup. The `--portable` flag still works.
+
+## Before publishing
+
+- [ ] Review source files, commit history, author email addresses, logs, and screenshots for private information. If publishing a source snapshot, start with a clean directory and exclude private history.
+- [ ] Review [third-party notices](THIRD_PARTY.md), source distribution requirements, build materials, and the private security reporting channel.
+- [ ] Run the [contribution checks](../CONTRIBUTING.md) and [desktop regression tests](GPUI.md). Record skipped cases. Cover Windows 10 and 11, narrow windows, scaling, languages, whole-drive scans, cancellation, file protection, and settings compatibility.
+- [ ] In a disposable Windows VM, test fresh installation, upgrades, shortcuts, uninstall, user data retention, portable mode, and elevation. Check third-party uninstallers, package updates, restart prompts, and quarantine restores separately.
+- [ ] Build in a clean environment and inspect binaries for local paths, usernames, debug information, and secrets. Check signatures separately from SHA-256 hashes.
+
+## Create a release draft
+
+Enable `CLEARWELL_RELEASE_ENABLED` only after the maintainer approves the release. A trusted maintainer can then push a `v<version>` tag matching the workspace version. The [Windows workflow](../.github/workflows/release.yml) builds and checks both packages, then uploads them and `SHA256SUMS` to a GitHub Release draft.
+
+Write the title and release notes in English. Review generated notes for untranslated PR titles, describe changes visible to users, and call out migration steps or known limitations. Check the files, signatures, and hashes before publishing a stable release. Drafts and prereleases are excluded from update checks.

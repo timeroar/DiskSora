@@ -1,12 +1,14 @@
-## 变更目的与范围
+<!-- Use English for the PR title, description, and commit messages. -->
 
-## 如何复现和验证
+## What changed and why?
 
-列出运行过的命令、结果和未覆盖项。界面修改请附脱敏截图。
+## How to reproduce and verify
 
-## 自查
+List the commands you ran, their results, and any gaps in coverage. Include redacted screenshots for UI changes.
 
-- [ ] 保留配置兼容性、取消逻辑、文件保护和高风险操作确认
-- [ ] 已检查相关测试、文案与文档
-- [ ] 依赖和素材变更保留来源与许可
-- [ ] 不含私有路径、凭据、用户数据或构建产物
+## Checklist
+
+- [ ] Existing settings, cancellation, file protections, and confirmation prompts still work.
+- [ ] I checked the relevant tests, translations, and documentation.
+- [ ] New dependencies and assets retain their attribution and licenses.
+- [ ] The patch contains no private paths, credentials, user data, or build artifacts.

@@ -1,6 +1,6 @@
 # Clearwell 仓库协作规则
 
-适用于本仓库的编码代理。先读 [README](README.md)、[贡献规范](CONTRIBUTING.md) 和目标目录内更具体的说明。默认使用简体中文沟通，代码标识、命令和报错保留原文。
+适用于本仓库的编码代理。先读 [README](README.md)、[贡献规范](CONTRIBUTING.md) 和目标目录内更具体的说明。默认使用简体中文沟通，代码标识、命令和报错保留原文。README.md、提交标题及正文、PR 和发布说明使用英文，中文说明单独维护在 [README.zh-CN.md](README.zh-CN.md)。
 
 ## 开始
 

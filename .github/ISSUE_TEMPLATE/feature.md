@@ -1,12 +1,12 @@
 ---
-name: 功能建议
-about: 描述希望改进的使用场景
+name: Feature request
+about: Suggest a change to a Clearwell workflow
 ---
 
-## 当前要完成的任务
+## What are you trying to do?
 
-## 现有流程遇到的困难
+## Where does the current workflow fall short?
 
-## 期望的操作与结果
+## How should it work?
 
-## 涉及的数据保护或兼容性要求
+## Data protection and compatibility requirements

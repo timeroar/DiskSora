@@ -1,20 +1,22 @@
 ---
-name: 问题报告
-about: 报告可复现的故障或界面问题
+name: Bug report
+about: Report a reproducible problem with Clearwell
 ---
 
-安全问题请按 SECURITY.md 私下报告。请先删除截图和日志里的用户名、路径、密钥及软件清单。
+Report security issues privately to the maintainer. Remove usernames, private paths, keys, and software inventories from logs and screenshots.
 
-## 环境
+## Environment
 
-- Clearwell 版本或提交号
-- Windows 版本、缩放比例、运行权限
-- 安装版、便携模式或开发构建
+- Clearwell version or commit
+- Windows version, display scaling, and privilege level
+- Installer, portable, or development build
 
-## 最小复现步骤
+## Steps to reproduce
 
 1.
 
-## 预期与实际结果
+## Expected behavior
 
-## 脱敏截图或日志（可选）
+## Actual behavior
+
+## Redacted screenshots or logs (optional)

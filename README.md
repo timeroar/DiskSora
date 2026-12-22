@@ -1,54 +1,68 @@
 # Clearwell
 
-**Windows 磁盘空间分析、文件整理与软件管理工具**　·　Rust + GPUI Kit　·　[MIT](LICENSE)
+**Windows x64** · Rust + GPUI Kit · [Simplified Chinese](README.zh-CN.md) · [Releases](https://github.com/timeroar/clearwell/releases)
 
-在同一个窗口里找出占空间的目录，核对重复文件，或检查已卸载软件留下的文件。分析和执行分开，扫描结束后由你选择要处理的项目。
+Clearwell shows where your disk space goes. Explore a drive, compare duplicate files, or review what an uninstalled app left behind. You choose what to remove after the scan.
 
-![磁盘占用工作区，左侧按目录查看用量，右侧展示空间分布](screenshots/gpui/disk-wide.png)
+![Disk usage by folder alongside a treemap of the selected drive](screenshots/gpui/disk-wide.png)
 
-## 从哪里开始
+## Install or run from a folder
 
-| 我想做什么 | 入口 | 操作 |
+Download the Windows x64 package you want from [GitHub Releases](https://github.com/timeroar/clearwell/releases/latest). For a private repository, sign in with an account that has read access.
+
+| Package | How to start | Where settings live |
 | --- | --- | --- |
-| 找到磁盘占用大户 | [总览](screenshots/gpui/overview.png) → 磁盘占用 | 选择卷或文件夹，在目录树和矩形树图、旭日图之间定位 |
-| 释放空间 | [大文件](screenshots/gpui/big-files.png) | 查看同一范围的大文件、空文件、空文件夹与临时文件 |
-| 整理照片和媒体 | [清理重复](screenshots/gpui/duplicates.png) | 按哈希等条件查重，比较相似图片、视频或相同音乐 |
-| 检查文件 | 修复与检查、媒体处理 | 查损坏文件、错误扩展名、不良文件名和无效链接，清理 Exif 或优化视频 |
-| 管理程序 | [软件卸载](screenshots/gpui/software-list.png) | 检查更新、启动项、残留和安装追踪，在隔离区按项还原 |
-| 重复使用一套条件 | [设置 → 扫描预设](screenshots/gpui/preset-editor.png) | 保存扫描范围、排除项、参考路径和工具选项 |
+| Installer (`*-x64-setup.exe`) | Run the wizard, then open Clearwell from the Start menu. | Your Windows profile, under the existing `dupclean` application ID. |
+| Portable (`*-windows-x64-portable.zip`) | Extract the entire archive to a trusted, writable folder. Keep `Clearwell.portable` beside `dupclean.exe` and double-click the executable. | The `config` and `cache` folders beside the executable. A custom cache location takes precedence. |
 
-**首次使用请先选一个小目录试扫。** 清理默认使用回收站。执行前核对路径、参考目录和保留项，特别是永久删除、覆盖原件和创建链接时。软件自带的卸载程序可能直接移除数据，隔离区只可还原 Clearwell 实际隔离的条目。
+Both packages request administrator privileges. Portable mode also works with `.\dupclean.exe --portable`. System changes, installation tracking, quarantined items, and AI credentials can still be stored outside the portable folder.
 
-## 运行
+## Choose a task
 
-开发和验证目标为 Windows x64。当前源码可自行编译，公开发行前的待验收项见[发布说明](docs/RELEASE.md)。
+| Task | Where to start |
+| --- | --- |
+| Find large folders | Choose a drive or folder in [Overview](screenshots/gpui/overview.png) and explore the directory tree, treemap, or sunburst chart. |
+| Free up space | Review [large files](screenshots/gpui/big-files.png), empty files and folders, and temporary files. |
+| Organize media | [Compare duplicates](screenshots/gpui/duplicates.png) by hash or look for similar images, videos, and music. |
+| Inspect files | Check for broken files, incorrect extensions, invalid names, and broken links. Remove Exif data or optimize videos. |
+| Manage applications | Review [installed software](screenshots/gpui/software-list.png), updates, startup entries, and leftovers. Track installations and restore individual quarantined items. |
+| Repeat a scan | Save folders, exclusions, reference paths, and options in a [scan preset](screenshots/gpui/preset-editor.png). |
 
-- **便携包**　完整解压到自己可写且可信的目录，执行 `.\dupclean.exe --portable`。直接双击使用常规用户配置。
-- **安装包**　安装后从开始菜单启动 Clearwell。打包版运行时请求管理员权限，开发构建默认使用当前用户权限。NTFS 索引不可用时会尝试普通目录遍历。
-- **可选工具**　视频分析和转码需要 FFmpeg、FFprobe。在设置中指定路径或确认下载。发行包不含这两个程序。
+**Start with a small folder.** Clearwell uses the Recycle Bin by default. Review paths and the copies you want to keep before deleting files permanently, replacing originals, or creating links. An application's own uninstaller may delete data directly. Clearwell can restore only items it quarantined.
 
-常规配置沿用 `dupclean` 标识，便于读取已有设置。便携模式把通用配置和默认缓存放到程序旁的 `config` 和 `cache`，已指定的缓存目录优先。便携模式不会隔离系统变更、安装追踪、隔离数据或 AI 凭据。
+Video analysis and transcoding require FFmpeg and FFprobe. Set their paths in Settings or confirm a separate download. Update checks, downloads, package management, and optional AI analysis use the network. You configure the AI service and confirm before sending data.
 
-检查更新、下载工具、软件包管理和可选 AI 分析会涉及网络访问。AI 分析需自行配置服务，并在发送前确认。详见[安全与隐私](SECURITY.md)。
+## Update Clearwell
 
-## 从源码构建
+Close other Clearwell instances. Open **Settings → General → About and updates** and select **Check for Clearwell updates**. This panel and Help also link to the [repository](https://github.com/timeroar/clearwell) and release history.
 
-准备 Git、Rustup、Visual Studio C++ 桌面开发工具和 Windows SDK。在仓库根目录打开 PowerShell。
+Clearwell checks for a newer stable release only when asked. It downloads the matching package after you confirm and verifies it against `SHA256SUMS`. You can apply the update immediately or keep the verified package for later.
+
+- **Installed** — Clearwell opens the setup wizard and exits. Follow the wizard to finish the upgrade.
+- **Portable** — Clearwell replaces the executable and restarts, keeping settings and cache. If the new process fails to start, Clearwell tries to restore the previous executable.
+
+## Build from source
+
+Install Git, rustup, Visual Studio with Desktop development with C++, and the Windows SDK. Run these commands in PowerShell from the repository root.
 
 ```powershell
 rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal --component rustfmt
 cargo +1.100.1-msvc run --locked -p clearwell-desktop
 ```
 
+Development builds run with your current permissions. If Clearwell cannot read the NTFS index, it falls back to directory traversal.
+
 ```powershell
 cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-需要生成安装包和便携包时，另装 NSIS 3 并运行 `.\scripts\package-desktop.ps1`。构建产物在 `dist\clearwell-<版本>\`。
+To build both packages, install NSIS 3 and run `.\scripts\package-desktop.ps1`. Look in `dist\clearwell-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
 
-## 参与开发
+## Project documentation
 
-[贡献指南](CONTRIBUTING.md) · [代码结构](docs/IMPLEMENTATION.md) · [桌面交互与验收](docs/GPUI.md) · [Agent 约束](AGENTS.md) · [发布流程](docs/RELEASE.md)
+[Contributing](CONTRIBUTING.md) · [Code structure](docs/IMPLEMENTATION.md) · [Desktop testing](docs/GPUI.md) · [Release process](docs/RELEASE.md) · [Third-party notices](docs/THIRD_PARTY.md)
 
-作者 **timeroar**。Clearwell 自有代码使用 [MIT 许可](LICENSE)。扫描核心包含修改过的 czkawka_core，软件管理移植并修改了部分 RID-Uninstaller 代码。上游作品保留各自的版权和许可，详见[第三方声明](docs/THIRD_PARTY.md)。
+[Security and privacy](SECURITY.md) · [Agent instructions](AGENTS.md)
+
+Clearwell's original code is by **timeroar** and is available under the [MIT License](LICENSE). The scanning engine includes a modified version of czkawka_core. Software management includes code adapted from RID-Uninstaller. Each upstream project retains its own copyright and license.
