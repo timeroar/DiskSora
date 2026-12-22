@@ -32,7 +32,7 @@
   </picture>
 </p>
 
-DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文件和管理软件。第一次使用时，建议先扫描一个小目录，核对结果后再决定如何处理。
+DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文件和管理软件。启动后默认进入「总览」。第一次使用时，建议先选择工具，扫描一个小目录，核对结果后再决定如何处理。
 
 ## 功能预览
 
@@ -71,7 +71,7 @@ DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
 
 从 [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。访问私有仓库时，请先登录有读取权限的 GitHub 账号。
 
-- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)**　按向导安装，从开始菜单启动 DiskSora。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
+- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)**　在向导中选择安装目录，安装后从开始菜单启动 DiskSora。升级时默认沿用原目录。若要更换安装位置，建议先卸载旧版。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
 - **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。
 
 两种发行包运行时都会请求管理员权限。v0.1.2 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/SHA256SUMS) 核对。

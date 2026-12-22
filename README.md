@@ -32,7 +32,7 @@
   </picture>
 </p>
 
-DiskSora is a Windows desktop app for exploring disk usage, comparing files, and managing software. Start with one folder. Review the results before you change anything.
+DiskSora is a Windows desktop app for exploring disk usage, comparing files, and managing software. DiskSora opens on Overview. Choose a tool and start with one folder. Review the results before you change anything.
 
 ## Features
 
@@ -71,7 +71,7 @@ Compare similar images, videos, and music. Explore [large files](screenshots/gpu
 
 Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest). Sign in to GitHub with repository access if the release is private.
 
-- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)** — Run the setup wizard and open DiskSora from the Start menu. Settings stay in your Windows profile under `DiskSora`.
+- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)** — Choose an installation folder in the wizard and open DiskSora from the Start menu. Upgrades default to the existing folder. To move DiskSora, uninstall the old copy first. Settings stay in your Windows profile under `DiskSora`.
 - **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.
 
 Both builds request administrator privileges. The v0.1.2 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/SHA256SUMS).

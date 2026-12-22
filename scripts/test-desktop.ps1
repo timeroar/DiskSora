@@ -5,7 +5,7 @@ $work = Join-Path $PSScriptRoot ("..\target\gpui-qa\" + [guid]::NewGuid().ToStri
 [void][IO.Directory]::CreateDirectory($work)
 $client = Join-Path $work "disksora-desktop.exe"
 Copy-Item -LiteralPath $Executable -Destination $client
-$cases = @("--demo=duplicates", "--demo=similar", "--demo=overview", "--tool=overview", "--demo=confirm",
+$cases = @("", "--demo=duplicates", "--demo=similar", "--demo=overview", "--tool=overview", "--demo=confirm",
     "--demo=disk --ui-sunburst --ui-zoom=b --ui-export", "--demo=disk --ui-ctx",
     "--demo=duplicates --ui-ctx", "--ui-help", "--ui-settings", "--ui-settings --prefs=advanced", "--ui-settings --prefs=cache", "--ui-settings --prefs=presets", "--ui-filters",
     "--ui-settings --prefs=presets --ui-preset-new", "--ui-software-demo=many", "--ui-software-demo=single", "--ui-software-demo=progress", "--ui-software-demo=result", "--ui-software-demo=queue", "--ui-software-demo=log", "--ui-software-demo=details")

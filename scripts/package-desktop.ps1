@@ -70,7 +70,7 @@ try {
 
     $zip = Join-Path $out "DiskSora-$version-windows-x64-portable.zip"
     $setup = Join-Path $out "DiskSora-$version-x64-setup.exe"
-    & $compiler /V2 "/DAPP_VERSION=$version" "/DPAYLOAD=$payload" "/DSETUP_PATH=$setup" "packaging\windows\disksora.nsi"
+    & $compiler /V2 /INPUTCHARSET UTF8 "/DAPP_VERSION=$version" "/DPAYLOAD=$payload" "/DSETUP_PATH=$setup" "packaging\windows\disksora.nsi"
     if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
     # Only the ZIP receives the marker. Installed builds keep per-user settings.
     [IO.File]::WriteAllText("$payload\DiskSora.portable", "DiskSora $version", [Text.UTF8Encoding]::new($false))

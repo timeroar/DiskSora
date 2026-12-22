@@ -14,7 +14,7 @@ Replace `0.1.2` with the workspace version from `Cargo.toml`. The script rejects
 
 | File | Purpose |
 | --- | --- |
-| `DiskSora-<version>-x64-setup.exe` | Installs to `Program Files\DiskSora` and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
+| `DiskSora-<version>-x64-setup.exe` | Lets you choose a folder (default `Program Files\DiskSora`), reuses the installed path on upgrade, and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
 | `DiskSora-<version>-windows-x64-portable.zip` | Extract to a trusted, writable folder. Leave `DiskSora.portable` beside `DiskSora.exe`. |
 | `SHA256SUMS` | Lists both package hashes. Recalculate them after signing or repackaging. |
 
@@ -34,6 +34,7 @@ After the user confirms, DiskSora downloads the package and checks it against `S
 - [ ] Review source files, commit history, author email addresses, logs, and screenshots for private information. If publishing a source snapshot, start with a clean directory and exclude private history.
 - [ ] Review [third-party notices](THIRD_PARTY.md), source distribution requirements, build materials, and the private security reporting channel.
 - [ ] Run the [contribution checks](../CONTRIBUTING.md) and [desktop regression tests](GPUI.md). Record skipped cases. Cover Windows 10 and 11, narrow windows, scaling, languages, whole-drive scans, cancellation, file protection, and settings compatibility.
+- [ ] Check the Simplified Chinese desktop shortcut label in the installer and the Overview startup page in both editions. Test a custom folder with spaces and non-ASCII characters, then verify the upgrade path and uninstall location.
 - [ ] In a disposable Windows VM, test fresh installation, upgrades, shortcuts, uninstall, user data retention, portable mode, and elevation. Check third-party uninstallers, package updates, restart prompts, and quarantine restores separately.
 - [ ] Build in a clean environment and inspect binaries for local paths, usernames, debug information, and secrets. Check signatures separately from SHA-256 hashes.
 

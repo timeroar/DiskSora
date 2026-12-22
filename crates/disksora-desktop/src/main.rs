@@ -36,6 +36,21 @@ enum Page {
     Software,
     Settings,
 }
+
+impl Page {
+    fn startup(tool: Option<&str>, has_paths: bool) -> Self {
+        match tool {
+            None if has_paths => Self::Scan(ToolKind::DiskUsage),
+            None | Some("overview") => Self::Overview,
+            Some(id) => ToolKind::all()
+                .iter()
+                .copied()
+                .find(|&k| ui::tool_id(k) == id)
+                .map_or(Self::Overview, Self::Scan),
+        }
+    }
+}
+
 struct Desktop {
     page: Page,
     last_tool: ToolKind,
@@ -120,6 +135,7 @@ impl Desktop {
             })
             .unwrap_or(true)
         });
+        let include = arg("--include=");
         let mut view = Self {
             sheet: None,
             settings_tab: ui::SettingsTab::Basic,
@@ -130,7 +146,7 @@ impl Desktop {
             pending_context: false,
             show_tree: false,
             preserve_structure: true,
-            page: Page::Scan(ToolKind::DiskUsage),
+            page: Page::startup(arg("--tool=").as_deref(), include.is_some()),
             last_tool: ToolKind::DiskUsage,
             config,
             preset: Preset::default(),
@@ -159,15 +175,6 @@ impl Desktop {
             scroll: UniformListScrollHandle::new(),
         };
         view.keyboard.focus(window, cx);
-        if let Some(k) = ToolKind::all()
-            .iter()
-            .find(|&&k| arg("--tool=").is_some_and(|id| id == ui::tool_id(k)))
-        {
-            view.page = Page::Scan(*k);
-        }
-        if arg("--tool=").as_deref() == Some("overview") {
-            view.page = Page::Overview;
-        }
         if flag("--ui-settings") {
             view.page = Page::Settings;
             if let Some(tab) = arg("--prefs=") {
@@ -179,7 +186,7 @@ impl Desktop {
         view.sun = flag("--ui-sunburst");
         if let Some(name) = arg("--demo=") {
             view.demo(&name, cx)
-        } else if let Some(paths) = arg("--include=") {
+        } else if let Some(paths) = include {
             view.preset.included = launch::parse_paths(&paths);
             if flag("--auto-scan") && !view.preset.included.is_empty() {
                 view.start(cx)
@@ -752,4 +759,18 @@ fn main() {
             .detach_and_log_err(cx);
             cx.activate(true);
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Page, ToolKind};
+
+    #[test]
+    fn startup_opens_overview_unless_a_scan_is_requested() {
+        assert!(Page::startup(None, false) == Page::Overview);
+        assert!(Page::startup(None, true) == Page::Scan(ToolKind::DiskUsage));
+        assert!(Page::startup(Some("overview"), true) == Page::Overview);
+        assert!(Page::startup(Some("disk_usage"), false) == Page::Scan(ToolKind::DiskUsage));
+        assert!(Page::startup(Some("duplicates"), true) == Page::Scan(ToolKind::Duplicates));
+    }
 }

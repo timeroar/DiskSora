@@ -14,9 +14,10 @@ VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 timeroar"
 Name "DiskSora"
 OutFile "${SETUP_PATH}"
 RequestExecutionLevel admin
-InstallDir "$PROGRAMFILES64\DiskSora"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${PAYLOAD}\LICENSE"
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckDirectory
+!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\DiskSora.exe"
 !define MUI_FINISHPAGE_SHOWREADME
@@ -31,6 +32,29 @@ InstallDir "$PROGRAMFILES64\DiskSora"
 LangString DesktopShortcut ${LANG_ENGLISH} "Create a desktop shortcut"
 LangString DesktopShortcut ${LANG_SIMPCHINESE} "创建桌面快捷方式"
 
+LangString FolderConflict ${LANG_ENGLISH} "Choose a separate folder for DiskSora to avoid overwriting existing files."
+LangString FolderConflict ${LANG_SIMPCHINESE} "请选择单独的安装目录，以免覆盖已有文件。"
+
+Var PreviousDir
+Function CheckDirectory
+    ${If} $INSTDIR == $PreviousDir
+    ${AndIfNot} ${FileExists} "$INSTDIR\DiskSora.portable"
+        Return
+    ${EndIf}
+    ; Only an empty folder or the registered installation is safe to use.
+    FindFirst $0 $1 "$INSTDIR\*"
+    ${While} $1 != ""
+        ${If} $1 != "."
+        ${AndIf} $1 != ".."
+            FindClose $0
+            MessageBox MB_ICONEXCLAMATION "$(FolderConflict)" /SD IDOK
+            Abort
+        ${EndIf}
+        FindNext $0 $1
+    ${EndWhile}
+    FindClose $0
+FunctionEnd
+
 Function DesktopShortcut
     SetShellVarContext all
     SetRegView 64
@@ -43,12 +67,27 @@ Function .onInit
         MessageBox MB_ICONSTOP "DiskSora requires 64-bit Windows."
         Abort
     ${EndIf}
-    StrCpy $INSTDIR "$PROGRAMFILES64\DiskSora"
+    SetRegView 64
+    ReadRegStr $PreviousDir HKLM "${ARP}" "InstallLocation"
+    ${If} $PreviousDir != ""
+    ${AndIfNot} ${FileExists} "$PreviousDir\DiskSora.exe"
+        StrCpy $PreviousDir ""
+    ${EndIf}
+    ; Preserve an explicit /D= override. Otherwise reuse the installed location.
+    ${If} $INSTDIR == ""
+        ${If} $PreviousDir != ""
+            StrCpy $INSTDIR $PreviousDir
+        ${Else}
+            StrCpy $INSTDIR "$PROGRAMFILES64\DiskSora"
+        ${EndIf}
+    ${EndIf}
 FunctionEnd
 
 Section
     SetShellVarContext all
     SetRegView 64
+    IfSilent 0 +2
+    Call CheckDirectory
     SetOutPath "$INSTDIR"
     File /r "${PAYLOAD}\*"
     WriteUninstaller "$INSTDIR\uninstall.exe"
@@ -67,7 +106,10 @@ SectionEnd
 Section "Uninstall"
     SetShellVarContext all
     SetRegView 64
-    StrCpy $INSTDIR "$PROGRAMFILES64\DiskSora"
+    ReadRegStr $0 HKLM "${ARP}" "InstallLocation"
+    ${If} $0 != $INSTDIR
+        Abort
+    ${EndIf}
     Delete "$INSTDIR\DiskSora.exe"
     Delete "$INSTDIR\README.txt"
     Delete "$INSTDIR\LICENSE"
