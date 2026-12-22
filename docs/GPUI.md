@@ -1,4 +1,4 @@
-# Clearwell 桌面交互与验收
+# DiskSora 桌面交互与验收
 
 ## 设计基准
 
@@ -47,7 +47,7 @@ Windows 优先使用 Segoe UI 和系统中文回退。标题 18 px，正文 14 p
 
 ### 右键菜单
 
-检查[磁盘菜单定义](../crates/clearwell-desktop/src/ui/context.rs)、[文件菜单](../screenshots/gpui/disk-file-menu.png)、[深色磁盘工作区](../screenshots/gpui/disk-menu-dark.png)与[重复文件菜单](../screenshots/gpui/results-menu.png)。
+检查[磁盘菜单定义](../crates/disksora-desktop/src/ui/context.rs)、[文件菜单](../screenshots/gpui/disk-file-menu.png)、[深色磁盘工作区](../screenshots/gpui/disk-menu-dark.png)与[重复文件菜单](../screenshots/gpui/results-menu.png)。
 
 - 在目录树或图表右击，保持当前工作区。顶部依次为剪切、复制、重命名、删除。下方保留打开、压缩、移动、打开方式、收藏、暂存、复制完整路径、资源管理器、属性、更多选项。系统提供的命令会随文件类型和本机安装程序变化。
 - 在右侧边界展开子菜单，检查反向展开、键盘导航、Esc 和点击空白收起。文件分组只提供打开和复制完整路径。受保护目标禁用修改操作。
@@ -58,17 +58,17 @@ Windows 优先使用 Segoe UI 和系统中文回退。标题 18 px，正文 14 p
 在仓库根目录运行。示例只扫描仓库内的源码，可替换为临时夹具路径。便携模式将配置指向可执行文件旁的 config 目录。
 
 ```powershell
-cargo +1.100.1-msvc build --locked -p clearwell-desktop
-.\target\debug\clearwell-desktop.exe --portable "--include=$PWD\crates" --auto-scan --ui-size=920x700 --ui-sunburst --ui-dark
-.\target\debug\clearwell-desktop.exe --portable "--include=$PWD\crates\dupclean-engine\src" --auto-scan --ui-size=1340x810 --ui-light
-.\target\debug\clearwell-desktop.exe --portable --ui-settings
+cargo +1.100.1-msvc build --locked -p disksora-desktop
+.\target\debug\disksora-desktop.exe --portable "--include=$PWD\crates" --auto-scan --ui-size=920x700 --ui-sunburst --ui-dark
+.\target\debug\disksora-desktop.exe --portable "--include=$PWD\crates\disksora-engine\src" --auto-scan --ui-size=1340x810 --ui-light
+.\target\debug\disksora-desktop.exe --portable --ui-settings
 ```
 
 文件操作与系统变更只在有备份的隔离环境中验收。软件更新查询需要主动确认。清理失败后不得自动转永久删除。遇到不完整扫描、参考目录或整组清空时，先核对阻止操作的提示。
 
 ## 软件管理共用流程
 
-桌面端通过 [clearwell-software](../crates/clearwell-software/src/windows.rs) 访问原有卸载引擎。会话保存程序、启动项、追踪记录和隔离批次原始对象。窗口传递选择序号，接收显示行。选择新分类或刷新会重建列表，普通搜索取消隐藏的选择。只有追踪关联会保留跨搜索的勾选，保存前列出关联对象。关闭窗口时对未保存的追踪另行确认。
+桌面端通过 [disksora-software](../crates/disksora-software/src/windows.rs) 访问原有卸载引擎。会话保存程序、启动项、追踪记录和隔离批次原始对象。窗口传递选择序号，接收显示行。选择新分类或刷新会重建列表，普通搜索取消隐藏的选择。只有追踪关联会保留跨搜索的勾选，保存前列出关联对象。关闭窗口时对未保存的追踪另行确认。
 
 - [已安装软件](../screenshots/gpui/software-apps-header.png)在搜索框左侧提供应用、系统、隐藏、Store、包管理器和最近安装筛选。普通卸载先显示全部所选程序及风险提示。勾选优先静默后，可静默卸载的程序排在前面，确认清单按实际执行顺序排列。停止请求不会强制结束第三方卸载器。
 - 强制删除先扫描，进入残留审核。审核行列出路径、依据、文档数及建议状态。隔离前引擎重新读取完整清单并匹配目标。隔离区支持整批恢复、保留天数和手动清理。清理过期批次仅在所有批次可见时提供。永久删除需两次确认。
@@ -78,8 +78,8 @@ cargo +1.100.1-msvc build --locked -p clearwell-desktop
 可在普通权限下检查离线页和选择模型。
 
 ```powershell
-cargo +1.100.1-msvc build --locked -p clearwell-desktop
-.\target\debug\clearwell-desktop.exe --portable --tool=uninst_updates --ui-size=890x640 --ui-dark
+cargo +1.100.1-msvc build --locked -p disksora-desktop
+.\target\debug\disksora-desktop.exe --portable --tool=uninst_updates --ui-size=890x640 --ui-dark
 ```
 
 ### 过滤与共享扫描回归
@@ -91,7 +91,7 @@ cargo +1.100.1-msvc build --locked -p clearwell-desktop
 
 ### 扫描栏、磁盘选项和设置页
 
-- [磁盘占用](../screenshots/gpui/scan-locations.png) 和 [损坏文件](../screenshots/gpui/scan-locations-dark.png) 使用同一行路径与扫描操作。标题栏提供筛选、工具选项和预设，已有结果时显示导出。盘符列表后直接显示最近位置。帮助、语言和 Clearwell 更新入口集中在基础设置。
+- [磁盘占用](../screenshots/gpui/scan-locations.png) 和 [损坏文件](../screenshots/gpui/scan-locations-dark.png) 使用同一行路径与扫描操作。标题栏提供筛选、工具选项和预设，已有结果时显示导出。盘符列表后直接显示最近位置。帮助、语言和 DiskSora 更新入口集中在基础设置。
 - [磁盘分析选项](../screenshots/gpui/disk-options.png) 分为旭日图、文件识别和显示类型。小项合并阈值以相对父目录的百分比显示，保留原配置的 2 至 7 档指数。10 种类型可逐个勾选或全选。[英文深色窗口](../screenshots/gpui/disk-options-en.png) 使用独立的扫描目录选择文案。
 - [扫描预设](../screenshots/gpui/settings-presets.png)在窗口宽度达到 1180 时分为两列，窄窗口可单列滚动。语言使用下拉菜单。点击路径行打开共用编辑器，设置页只应用条件，扫描页还可选择应用并扫描。
 - 在隔离配置下运行 `scripts/test-desktop.ps1 -MenuInput`。新增的窗口内点击用例从测试目录的磁盘结果打开工具选项，切换至 4 层、0.1% 阈值，取消勾选文件夹，应用后核对三个参数以及音频选中状态。
@@ -100,7 +100,7 @@ cargo +1.100.1-msvc build --locked -p clearwell-desktop
 
 - [损坏文件结果](../screenshots/gpui/broken-details.png)支持悬停查看路径、大小和错误。单击结果可固定显示详情并复制完整路径。检测中的列表仅预览最多 64 条，正常完成后使用检测器返回的全部结果。
 - 停止按钮或 Esc 会先请求检测器正常退出。独立检测进程在收到停止请求 450 毫秒后仍未退出时，桌面端会结束该进程。强制停止时最多保留最后一批预览结果，标记为不完整，禁用清理。检测器在准备写缓存时检查停止信号。扫描过程中关闭窗口也会取消检测。
-- [基础设置](../screenshots/gpui/settings-narrow.png)包含六种主题颜色、明暗模式、语言、帮助和检查 Clearwell 更新。更改立即保存。[高级设置](../screenshots/gpui/settings-advanced.png)管理窗口、列宽、扫描和完成通知，修改后点击保存设置。
+- [基础设置](../screenshots/gpui/settings-narrow.png)包含六种主题颜色、明暗模式、语言、帮助和检查 DiskSora 更新。更改立即保存。[高级设置](../screenshots/gpui/settings-advanced.png)管理窗口、列宽、扫描和完成通知，修改后点击保存设置。
 - 在「扫描预设」页点击「新建扫描预设」，填写名称、扫描位置和筛选规则，确认后点击「保存并使用」。删除预设不会删除文件。
 - [工具与维护](../screenshots/gpui/settings-cache.png)支持选择缓存目录和恢复默认。建议使用专用空目录。确认目录可写、配置已保存后，后续扫描使用新位置。旧目录保留，缓存统计只计算当前目录。清理过期缓存只移除哈希缓存中的过期记录。
 - 在「腾出空间」中打开软件卸载。[软件页签](../screenshots/gpui/software-tabs.png)中的更新针对已装软件，打开该页不会发起联网检查。[软件管理](../screenshots/gpui/settings-software.png)管理资源管理器菜单和 AI 配置，密钥继续由 Windows 当前用户加密保存。
@@ -119,13 +119,13 @@ cargo +1.100.1-msvc build --locked -p clearwell-desktop
 
 - 点击进度条、时间或「详情」，在底栏上方[展开队列](../screenshots/gpui/uninstall-queue.png)。再次点击或按 Esc 收起，任务继续。停止后续卸载会跳过剩余程序，当前第三方卸载器仍可完成。Steam 仅停止等待。
 - 结束后底栏显示[结果摘要](../screenshots/gpui/uninstall-summary.png)。展开[逐项日志](../screenshots/gpui/uninstall-log.png)可查看原因、复制单行、保存文本或重新核对未完成项。重新核对会刷新清单，只预选身份和卸载信息仍匹配的程序，再次执行前需要确认。
-- [批处理](../crates/clearwell-software/src/windows/batch.rs)负责发出阶段事件和复核结果。[底栏](../crates/clearwell-desktop/src/ui/software_panel/progress.rs)只负责显示和交互。退出码 0、1641、3010 还要通过完整清单复核，确认登记消失才计为已卸载并允许后续残留扫描。后两种退出码另提示重启。残留隔离保留人工审核。
+- [批处理](../crates/disksora-software/src/windows/batch.rs)负责发出阶段事件和复核结果。[底栏](../crates/disksora-desktop/src/ui/software_panel/progress.rs)只负责显示和交互。退出码 0、1641、3010 还要通过完整清单复核，确认登记消失才计为已卸载并允许后续残留扫描。后两种退出码另提示重启。残留隔离保留人工审核。
 
 对照 Buggo404/RID-Uninstaller 提交 `a11e5d0d83dcb7553aa0d48758f3e437abef7816`。以下路径相对上游 `client/crates/rid-app/`。只阅读源码，未运行上游程序。
 
 | 上游依据 | 本轮核对结果 |
 | --- | --- |
-| `ui/src/Wizard.vue` 65–113、183–255、275–307 与 `src/main.rs` 375–390 | 参考静默优先、当前程序提示、取消和卸载后复查。Clearwell 采用底部按需展开，未确认项留给用户核对，避免自动强制清理。 |
+| `ui/src/Wizard.vue` 65–113、183–255、275–307 与 `src/main.rs` 375–390 | 参考静默优先、当前程序提示、取消和卸载后复查。DiskSora 采用底部按需展开，未确认项留给用户核对，避免自动强制清理。 |
 | `ui/src/PrefsDialog.vue` 57–60、119 起 | 保留是否扫描残留、隔离与恢复。未引入自动清除残留或跳过风险确认。 |
 | `ui/src/UninstallerView.vue` 20–25、155、216–259 与 `ui/src/Wizard.vue` | 自定义列与排序、修复或修改安装、占用进程视图、残留 XML 导出仍有差异。未添加直接删除卸载登记的快捷操作。 |
 

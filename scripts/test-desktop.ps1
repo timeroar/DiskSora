@@ -1,9 +1,9 @@
 # Run only the debug UI with isolated settings and generated fixtures.
-param([string]$Executable="target\debug\clearwell-desktop.exe", [switch]$MenuInput)
+param([string]$Executable="target\debug\disksora-desktop.exe", [switch]$MenuInput)
 $ErrorActionPreference = "Stop"
 $work = Join-Path $PSScriptRoot ("..\target\gpui-qa\" + [guid]::NewGuid().ToString("N"))
 [void][IO.Directory]::CreateDirectory($work)
-$client = Join-Path $work "clearwell-desktop.exe"
+$client = Join-Path $work "disksora-desktop.exe"
 Copy-Item -LiteralPath $Executable -Destination $client
 $cases = @("--demo=duplicates", "--demo=similar", "--demo=overview", "--tool=overview", "--demo=confirm",
     "--demo=disk --ui-sunburst --ui-zoom=b --ui-export", "--demo=disk --ui-ctx",

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="218" viewBox="0 0 420 218" font-family="Segoe UI, Helvetica Neue, Arial, Microsoft YaHei, sans-serif">
+<style>
+:root {--base:#edf4f7;--paper:#fff;--ink:#15344a;--soft:#486678;--line:#d5e4eb;--teal:#007870;--mint:#d8f4ed;--blue:#465db7;--lilac:#e5eaff}
+@media (prefers-color-scheme:dark) {
+ :root {--base:#101f2a;--paper:#1b303e;--ink:#eff9fc;--soft:#adcad8;--line:#324959;--teal:#58ddc3;--mint:#163f41;--blue:#acbbff;--lilac:#2a385c}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .bar0,.bar1 {transform-origin:88px 0}
+ .bar0 {animation:first 7s ease infinite}
+ .bar1 {animation:second 7s ease infinite}
+ .tick0 {animation:one 7s ease infinite}
+ .tick1 {animation:two 7s ease infinite}
+ @keyframes first {0%,6%,100%{transform:scaleX(.08)}36%,92%{transform:scaleX(1)}}
+ @keyframes second {0%,37%,100%{transform:scaleX(.04)}70%,92%{transform:scaleX(1)}}
+ @keyframes one {0%,32%,97%,100%{opacity:0}39%,92%{opacity:1}}
+ @keyframes two {0%,66%,97%,100%{opacity:0}73%,92%{opacity:1}}
+}
+</style>
+<rect x="0" y="0" width="420" height="218" rx="15" fill="var(--base)" />
+<text x="20" y="30" font-size="17" fill="var(--ink)" font-weight="650" text-anchor="start">更新队列</text><text x="398" y="30" font-size="15" fill="var(--soft)" font-weight="600" text-anchor="end">2 个应用</text>
+<rect x="18" y="46" width="384" height="69" rx="10" fill="var(--paper)" /><rect x="31" y="59" width="43" height="43" rx="12" fill="var(--mint)" /><path transform="translate(42 69)" d="M1 1h18v20H1Z M6 7h8 M6 12h6" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="88" y="74" font-size="15" fill="var(--ink)" font-weight="650" text-anchor="start">Studio Notes</text><text x="335" y="74" font-size="13" fill="var(--soft)" font-weight="500" text-anchor="end">2.4 → 2.5</text><rect x="88" y="89" width="248" height="7" rx="3.5" fill="var(--line)" /><rect x="88" y="89" width="248" height="7" rx="3.5" fill="var(--teal)" class="bar0"/><g class="tick0"><circle cx="370" cy="80" r="11" fill="var(--teal)"/><path d="M365 80l3.5 3.5 6.5-7" stroke="var(--paper)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="18" y="126" width="384" height="69" rx="10" fill="var(--paper)" /><rect x="31" y="139" width="43" height="43" rx="12" fill="var(--lilac)" /><path transform="translate(42 149)" d="M1 2h20v18H1Z M1 16l6-6 5 5 4-4 5 5 M14 7h1" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="88" y="154" font-size="15" fill="var(--ink)" font-weight="650" text-anchor="start">Photo Lab</text><text x="335" y="154" font-size="13" fill="var(--soft)" font-weight="500" text-anchor="end">1.8 → 1.9</text><rect x="88" y="169" width="248" height="7" rx="3.5" fill="var(--line)" /><rect x="88" y="169" width="248" height="7" rx="3.5" fill="var(--blue)" class="bar1"/><g class="tick1"><circle cx="370" cy="160" r="11" fill="var(--teal)"/><path d="M365 160l3.5 3.5 6.5-7" stroke="var(--paper)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

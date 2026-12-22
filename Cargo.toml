@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
-default-members = ["crates/clearwell-desktop"]
+default-members = ["crates/disksora-desktop"]
 members = [
-    "crates/clearwell-desktop",
-    "crates/clearwell-software",
-    "crates/dupclean-engine",
-    "crates/clearwell-uninstall",
+    "crates/disksora-desktop",
+    "crates/disksora-software",
+    "crates/disksora-engine",
+    "crates/disksora-uninstall",
 ]
 
 [workspace.package]

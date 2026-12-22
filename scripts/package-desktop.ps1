@@ -5,7 +5,7 @@ Push-Location (Join-Path $PSScriptRoot "..")
 try {
     $metadata = cargo "+$Toolchain" metadata --format-version 1 --locked --no-deps | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed" }
-    $version = ($metadata.packages | Where-Object name -eq "clearwell-desktop").version
+    $version = ($metadata.packages | Where-Object name -eq "disksora-desktop").version
     if (!$version) { throw "Missing desktop package" }
     if ($Tag -and $Tag -cne "v$version") { throw "Tag must match v$version" }
     $nsis = Get-Command makensis.exe -ErrorAction SilentlyContinue
@@ -22,14 +22,14 @@ try {
     if (!$mt) { throw "Windows SDK mt.exe is required" }
     $hostTarget = rustc "+$Toolchain" -vV | Select-String "^host: x86_64-pc-windows-msvc$"
     if (!$hostTarget) { throw "Select an x86_64-pc-windows-msvc toolchain" }
-    cargo "+$Toolchain" build --locked --release -p clearwell-desktop
+    cargo "+$Toolchain" build --locked --release -p disksora-desktop
     if ($LASTEXITCODE -ne 0) { throw "Desktop build failed" }
-    $exe = Join-Path $metadata.target_directory "release\clearwell-desktop.exe"
-    $out = Join-Path $PWD "dist\clearwell-$version"
+    $exe = Join-Path $metadata.target_directory "release\disksora-desktop.exe"
+    $out = Join-Path $PWD "dist\disksora-$version"
     $stage = Join-Path $metadata.target_directory ("package-desktop\" + [guid]::NewGuid().ToString("N"))
     [void][IO.Directory]::CreateDirectory($stage)
     [void][IO.Directory]::CreateDirectory($out)
-    $client = Join-Path $stage "dupclean.exe"
+    $client = Join-Path $stage "DiskSora.exe"
     Copy-Item -LiteralPath $exe -Destination $client
     # Keep GPUI common controls and PerMonitorV2 settings. Apply the requested
     # execution level to the distribution copy only, before signing.
@@ -37,7 +37,7 @@ try {
     & $mt.FullName -nologo "-inputresource:$client;#1" "-out:$manifest"
     if ($LASTEXITCODE -ne 0) { throw "Failed to read embedded manifest" }
     $xml = [xml][IO.File]::ReadAllText($manifest)
-    $policy = [xml][IO.File]::ReadAllText((Resolve-Path "crates/clearwell-desktop/winres/dupclean.manifest"))
+    $policy = [xml][IO.File]::ReadAllText((Resolve-Path "crates/disksora-desktop/winres/disksora.manifest"))
     $requested = "//*[local-name()='requestedExecutionLevel']"
     $level = $policy.SelectSingleNode($requested).GetAttribute("level")
     if ($level -ne "requireAdministrator") { throw "Unexpected execution level" }
@@ -59,21 +59,21 @@ try {
     if (Test-Path -LiteralPath "LICENSE") {
         Copy-Item -LiteralPath "LICENSE" -Destination $payload
     } else {
-        $license = ($metadata.packages | Where-Object name -eq "clearwell-desktop").license
-        [IO.File]::WriteAllText("$payload\LICENSE", "Clearwell $version - $license", [Text.UTF8Encoding]::new($false))
+        $license = ($metadata.packages | Where-Object name -eq "disksora-desktop").license
+        [IO.File]::WriteAllText("$payload\LICENSE", "DiskSora $version - $license", [Text.UTF8Encoding]::new($false))
     }
     Copy-Item -LiteralPath "packaging/windows/README.txt" -Destination $payload
     $licenses = Join-Path $payload "licenses"
     Copy-Item -LiteralPath "licenses" -Destination $licenses -Recurse
-    Copy-Item -LiteralPath "crates/clearwell-uninstall/NOTICE" -Destination "$licenses\RID-Uninstaller.txt"
+    Copy-Item -LiteralPath "crates/disksora-uninstall/NOTICE" -Destination "$licenses\RID-Uninstaller.txt"
     Copy-Item -LiteralPath "third_party/czkawka_core/LICENSE_MIT" -Destination "$licenses\czkawka_core.txt"
 
-    $zip = Join-Path $out "Clearwell-$version-windows-x64-portable.zip"
-    $setup = Join-Path $out "Clearwell-$version-x64-setup.exe"
-    & $compiler /V2 "/DAPP_VERSION=$version" "/DPAYLOAD=$payload" "/DSETUP_PATH=$setup" "packaging\windows\clearwell.nsi"
+    $zip = Join-Path $out "DiskSora-$version-windows-x64-portable.zip"
+    $setup = Join-Path $out "DiskSora-$version-x64-setup.exe"
+    & $compiler /V2 "/DAPP_VERSION=$version" "/DPAYLOAD=$payload" "/DSETUP_PATH=$setup" "packaging\windows\disksora.nsi"
     if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
     # Only the ZIP receives the marker. Installed builds keep per-user settings.
-    [IO.File]::WriteAllText("$payload\Clearwell.portable", "Clearwell $version", [Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText("$payload\DiskSora.portable", "DiskSora $version", [Text.UTF8Encoding]::new($false))
     Compress-Archive -Path "$payload\*" -DestinationPath $zip -Force
     $sums = foreach ($file in $zip,$setup) {
         $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()

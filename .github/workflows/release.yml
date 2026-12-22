@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   windows-release:
-    if: vars.CLEARWELL_RELEASE_ENABLED == 'true' && !github.event.deleted
+    if: vars.DISKSORA_RELEASE_ENABLED == 'true' && !github.event.deleted
     runs-on: windows-latest
     permissions:
       contents: write
@@ -23,7 +23,7 @@ jobs:
         run: |
           ./scripts/package-desktop.ps1 -Tag $env:GITHUB_REF_NAME
           $version = $env:GITHUB_REF_NAME.Substring(1)
-          Set-Location "dist/clearwell-$version"
+          Set-Location "dist/disksora-$version"
           foreach ($line in Get-Content SHA256SUMS) {
             $hash, $file = $line -split '  ', 2
             if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash) { throw $file }
@@ -34,5 +34,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = $env:GITHUB_REF_NAME.Substring(1)
-          Set-Location "dist/clearwell-$version"
-          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag --draft --generate-notes --title "Clearwell $version" "Clearwell-$version-x64-setup.exe" "Clearwell-$version-windows-x64-portable.zip" SHA256SUMS
+          Set-Location "dist/disksora-$version"
+          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag --draft --generate-notes --title "DiskSora $version" "DiskSora-$version-x64-setup.exe" "DiskSora-$version-windows-x64-portable.zip" SHA256SUMS

@@ -1099,68 +1099,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "clearwell-desktop"
-version = "0.1.2"
-dependencies = [
- "anyhow",
- "async-channel",
- "async-io",
- "chrono",
- "clearwell-software",
- "clearwell-uninstall",
- "clipboard-win",
- "crossbeam-channel",
- "czkawka_core",
- "dupclean-engine",
- "embed-resource",
- "gpui-kit",
- "humansize",
- "image",
- "notify-rust",
- "open",
- "parking_lot",
- "rayon",
- "rfd",
- "rustix",
- "serde",
- "serde_json",
- "sysinfo",
- "tempfile",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "zip",
-]
-
-[[package]]
-name = "clearwell-software"
-version = "0.1.2"
-dependencies = [
- "chrono",
- "clearwell-uninstall",
- "directories",
- "dupclean-engine",
- "open",
- "rfd",
- "serde_json",
- "tempfile",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "clearwell-uninstall"
-version = "0.1.2"
-dependencies = [
- "image",
- "percent-encoding",
- "serde",
- "serde_json",
- "tempfile",
- "ureq",
- "windows 0.62.2",
- "winreg",
-]
-
-[[package]]
 name = "clipboard-win"
 version = "5.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1730,6 +1668,108 @@ dependencies = [
 ]
 
 [[package]]
+name = "disksora-desktop"
+version = "0.1.2"
+dependencies = [
+ "anyhow",
+ "async-channel",
+ "async-io",
+ "chrono",
+ "clipboard-win",
+ "crossbeam-channel",
+ "czkawka_core",
+ "disksora-engine",
+ "disksora-software",
+ "disksora-uninstall",
+ "embed-resource",
+ "gpui-kit",
+ "humansize",
+ "image",
+ "notify-rust",
+ "open",
+ "parking_lot",
+ "rayon",
+ "rfd",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "zip",
+]
+
+[[package]]
+name = "disksora-engine"
+version = "0.1.2"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "chrono",
+ "crc32fast",
+ "crossbeam-channel",
+ "csv",
+ "czkawka_core",
+ "directories",
+ "dunce",
+ "file-id",
+ "glob",
+ "humansize",
+ "image",
+ "infer 0.16.0",
+ "libc",
+ "log",
+ "lzma-rust2",
+ "once_cell",
+ "parking_lot",
+ "rayon",
+ "rust-embed",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "trash",
+ "walkdir",
+ "windows-sys 0.61.2",
+ "xxhash-rust",
+ "zeroize",
+ "zip",
+]
+
+[[package]]
+name = "disksora-software"
+version = "0.1.2"
+dependencies = [
+ "chrono",
+ "directories",
+ "disksora-engine",
+ "disksora-uninstall",
+ "open",
+ "rfd",
+ "serde_json",
+ "tempfile",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "disksora-uninstall"
+version = "0.1.2"
+dependencies = [
+ "image",
+ "percent-encoding",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "ureq",
+ "windows 0.62.2",
+ "winreg",
+]
+
+[[package]]
 name = "dispatch2"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1781,46 +1821,6 @@ name = "dunce"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
-
-[[package]]
-name = "dupclean-engine"
-version = "0.1.2"
-dependencies = [
- "anyhow",
- "blake3",
- "chrono",
- "crc32fast",
- "crossbeam-channel",
- "csv",
- "czkawka_core",
- "directories",
- "dunce",
- "file-id",
- "glob",
- "humansize",
- "image",
- "infer 0.16.0",
- "libc",
- "log",
- "lzma-rust2",
- "once_cell",
- "parking_lot",
- "rayon",
- "rust-embed",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "trash",
- "walkdir",
- "windows-sys 0.61.2",
- "xxhash-rust",
- "zeroize",
- "zip",
-]
 
 [[package]]
 name = "dwrote"

@@ -1,13 +1,13 @@
 ---
 name: Bug report
-about: Report a reproducible problem with Clearwell
+about: Report a reproducible problem with DiskSora
 ---
 
 Report security issues privately to the maintainer. Remove usernames, private paths, keys, and software inventories from logs and screenshots.
 
 ## Environment
 
-- Clearwell version or commit
+- DiskSora version or commit
 - Windows version, display scaling, and privilege level
 - Installer, portable, or development build
 

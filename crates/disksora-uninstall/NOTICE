@@ -1,0 +1,59 @@
+DiskSora 软件卸载移植自 RID-Uninstaller 0.2.0 (Buggo404, a11e5d0)
+上游目录 client/crates/rid-core/src
+移植及修改的文件如下，按功能拆分的平台实现仍适用原许可。
+  cmdline.rs
+  icons.rs
+  installer.rs
+  inventory.rs
+  links.rs
+  msi.rs
+  names.rs
+  ops.rs
+  ops/tests.rs
+  orphans.rs
+  paths.rs
+  procs.rs
+  safety.rs
+  scan.rs
+  scan/tests.rs
+  shell.rs (context_menu)
+  sources.rs
+  startup.rs
+  tasks.rs
+  testutil.rs
+  trace.rs
+  trace/etw.rs
+  trace/fields.rs
+  trace/names.rs
+  traced.rs
+  uninstall.rs
+  updates.rs
+
+另移植并修改 client/crates/rid-cli/src/main.rs（命令行）。
+参考 client/crates/rid-app/src/main.rs 的 launch、trace_save 及
+client/crates/rid-app/ui/src/api.ts 的 appIcon 和
+{UninstallerView,StartupView,Wizard,TraceDialog,PrefsDialog,AiDialog}.vue 的交互。
+隔离、整批还原和永久清理来自 ops.rs。DiskSora 使用独立的数据及隔离目录。
+未移植上游服务器、AI 服务、远程规则、品牌图标或 Tauri/Vue 界面。
+
+MIT License
+
+Copyright (c) 2026 Buggo404
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

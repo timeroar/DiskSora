@@ -1,4 +1,4 @@
-# Contributing to Clearwell
+# Contributing to DiskSora
 
 Use **English** for commit subjects and bodies, pull request titles and descriptions, changelogs, and release notes. Keep [README.md](README.md) in English and update [README.zh-CN.md](README.zh-CN.md) alongside it when behavior changes. Day-to-day discussions can be in Simplified Chinese.
 
@@ -19,7 +19,7 @@ Use **English** for commit subjects and bodies, pull request titles and descript
 ## Verify your changes
 
 ```powershell
-cargo +1.100.1-msvc fmt -p clearwell-desktop -p clearwell-software --check
+cargo +1.100.1-msvc fmt -p disksora-desktop -p disksora-software --check
 cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 git diff --check
@@ -28,7 +28,7 @@ git diff --check
 For desktop changes, run these commands in an interactive Windows session. The script copies the debug build into `target` and uses isolated settings and sample data. Redact logs and screenshots before sharing them.
 
 ```powershell
-cargo +1.100.1-msvc build --locked -p clearwell-desktop
+cargo +1.100.1-msvc build --locked -p disksora-desktop
 .\scripts\test-desktop.ps1 -MenuInput
 ```
 

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/clearwell-dark.svg">
-    <img src="docs/readme/clearwell-light.svg" width="900" alt="Clearwell">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/disksora-dark.svg">
+    <img src="docs/readme/disksora-light.svg" width="900" alt="DiskSora">
   </picture>
   <br>
   <strong>看清空间去向，决定哪些文件值得保留。</strong>
@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/clearwell/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="Clearwell v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-x64-setup.exe"><img src="docs/readme/setup-zh-CN.svg" height="40" alt="下载安装版"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe"><img src="docs/readme/setup-zh-CN.svg" height="40" alt="下载安装版"></a>
   &nbsp;
-  <a href="https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-zh-CN.svg" height="40" alt="下载便携版"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-zh-CN.svg" height="40" alt="下载便携版"></a>
 </p>
 
 <p align="center">
@@ -28,11 +28,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/studio-zh-CN-dark.png">
-    <img src="docs/readme/studio-zh-CN-light.png" width="900" alt="Clearwell 磁盘占用页，左侧为 Studio 目录树，右侧为旭日图">
+    <img src="docs/readme/studio-zh-CN-light.png" width="900" alt="DiskSora 磁盘占用页，左侧为 Studio 目录树，右侧为旭日图">
   </picture>
 </p>
 
-Clearwell 是一款 Windows 桌面工具，可以分析磁盘占用、整理文件和管理软件。第一次使用时，建议先扫描一个小目录，核对结果后再决定如何处理。
+DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文件和管理软件。第一次使用时，建议先扫描一个小目录，核对结果后再决定如何处理。
 
 ## 功能预览
 
@@ -60,7 +60,7 @@ Clearwell 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
     <td width="50%" valign="top">
       <a href="screenshots/gpui/quarantine-items.png"><img src="docs/readme/restore-zh-CN.svg" width="400" alt="隔离文件回到原目录。"></a>
       <h3>隔离与还原</h3>
-      <p>检查软件卸载后的残留。如果发现还有用的文件，可以从 Clearwell 隔离区逐项还原。</p>
+      <p>检查软件卸载后的残留。如果发现还有用的文件，可以从 DiskSora 隔离区逐项还原。</p>
     </td>
   </tr>
 </table>
@@ -69,25 +69,25 @@ Clearwell 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
 
 ## 下载与安装
 
-从 [v0.1.2](https://github.com/timeroar/clearwell/releases/tag/v0.1.2) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/clearwell/releases/latest)。访问私有仓库时，请先登录有读取权限的 GitHub 账号。
+从 [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。访问私有仓库时，请先登录有读取权限的 GitHub 账号。
 
-- **[安装版](https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-x64-setup.exe)**　按向导安装，从开始菜单启动 Clearwell。设置保存在 Windows 用户配置目录，沿用 `dupclean` 应用标识，兼容旧设置。
-- **[便携版 ZIP](https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `Clearwell.portable`，双击 `dupclean.exe` 即可。也可以运行 `.\dupclean.exe --portable`。
+- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)**　按向导安装，从开始菜单启动 DiskSora。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
+- **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。
 
-两种发行包运行时都会请求管理员权限。v0.1.2 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/clearwell/releases/download/v0.1.2/SHA256SUMS) 核对。
+两种发行包运行时都会请求管理员权限。v0.1.2 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/SHA256SUMS) 核对。
 
 ## 版本更新
 
-关闭其他 Clearwell 实例，打开 **设置 → 基础设置 → 关于与更新**，点击 **检查 Clearwell 更新**。程序只在你主动检查时查询更高的稳定版本。确认下载后，程序会选择对应的发行包并校验 SHA-256。
+关闭其他 DiskSora 实例，打开 **设置 → 基础设置 → 关于与更新**，点击 **检查 DiskSora 更新**。程序只在你主动检查时查询更高的稳定版本。确认下载后，程序会选择对应的发行包并校验 SHA-256。
 
 - **安装版**会启动安装向导，按提示完成升级。
 - **便携版**会替换主程序并重新启动，保留配置和缓存。新版进程启动失败时，程序会尝试恢复旧版。
 
-也可以保留已校验的文件，稍后手动更新。各版本改动见[发布记录](https://github.com/timeroar/clearwell/releases)。
+也可以保留已校验的文件，稍后手动更新。各版本改动见[发布记录](https://github.com/timeroar/DiskSora/releases)。
 
 ## 清理前请注意
 
-清理默认使用回收站。永久删除、覆盖原件或创建链接前，请核对路径、参考目录和保留项。软件自带的卸载程序可能直接删除数据，Clearwell 只能还原实际隔离的条目。
+清理默认使用回收站。永久删除、覆盖原件或创建链接前，请核对路径、参考目录和保留项。软件自带的卸载程序可能直接删除数据，DiskSora 只能还原实际隔离的条目。
 
 <details>
 <summary><strong>便携数据、媒体工具与网络访问</strong></summary>
@@ -109,7 +109,7 @@ Clearwell 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
 
 ```powershell
 rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal --component rustfmt
-cargo +1.100.1-msvc run --locked -p clearwell-desktop
+cargo +1.100.1-msvc run --locked -p disksora-desktop
 ```
 
 开发构建默认使用当前用户权限。无法读取 NTFS 索引时，程序会回退到普通目录遍历。
@@ -119,7 +119,7 @@ cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-另装 NSIS 3 并运行 `.\scripts\package-desktop.ps1`，即可在 `dist\clearwell-<版本>\` 找到安装包、便携 ZIP 和 `SHA256SUMS`。
+另装 NSIS 3 并运行 `.\scripts\package-desktop.ps1`，即可在 `dist\disksora-<版本>\` 找到安装包、便携 ZIP 和 `SHA256SUMS`。
 
 </details>
 
@@ -129,6 +129,6 @@ cargo +1.100.1-msvc test --workspace --locked
 
 [安全与隐私](SECURITY.md) · [第三方声明](docs/THIRD_PARTY.md)
 
-作者 **timeroar**。Clearwell 自有代码使用 [MIT 许可](LICENSE)。扫描核心包含修改过的 czkawka_core，软件管理移植并修改了部分 RID-Uninstaller 代码。上游作品保留各自的版权和许可。
+作者 **timeroar**。DiskSora 自有代码使用 [MIT 许可](LICENSE)。扫描核心包含修改过的 czkawka_core，软件管理移植并修改了部分 RID-Uninstaller 代码。上游作品保留各自的版权和许可。
 
-<p align="center"><a href="https://github.com/timeroar/clearwell">timeroar / clearwell</a> · <a href="https://github.com/timeroar/clearwell/releases">发布记录</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/timeroar/DiskSora">timeroar / DiskSora</a> · <a href="https://github.com/timeroar/DiskSora/releases">发布记录</a> · <a href="README.md">English</a></p>

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/clearwell-dark.svg">
-    <img src="docs/readme/clearwell-light.svg" width="900" alt="Clearwell">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/disksora-dark.svg">
+    <img src="docs/readme/disksora-light.svg" width="900" alt="DiskSora">
   </picture>
   <br>
   <strong>See where disk space goes. Choose what stays.</strong>
@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/clearwell/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="Clearwell v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
   &nbsp;
-  <a href="https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
 </p>
 
 <p align="center">
@@ -28,11 +28,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/studio-en-dark.png">
-    <img src="docs/readme/studio-en-light.png" width="900" alt="Clearwell disk usage view with the Studio folder tree and a sunburst chart">
+    <img src="docs/readme/studio-en-light.png" width="900" alt="DiskSora disk usage view with the Studio folder tree and a sunburst chart">
   </picture>
 </p>
 
-Clearwell is a Windows desktop app for exploring disk usage, comparing files, and managing software. Start with one folder. Review the results before you change anything.
+DiskSora is a Windows desktop app for exploring disk usage, comparing files, and managing software. Start with one folder. Review the results before you change anything.
 
 ## Features
 
@@ -69,25 +69,25 @@ Compare similar images, videos, and music. Explore [large files](screenshots/gpu
 
 ## Download
 
-Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/clearwell/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/clearwell/releases/latest). Sign in to GitHub with repository access if the release is private.
+Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest). Sign in to GitHub with repository access if the release is private.
 
-- **[Installer](https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-x64-setup.exe)** — Run the setup wizard and open Clearwell from the Start menu. Settings stay in your Windows profile under the existing `dupclean` application ID.
-- **[Portable ZIP](https://github.com/timeroar/clearwell/releases/download/v0.1.2/Clearwell-0.1.2-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `Clearwell.portable` next to `dupclean.exe` and double-click the executable. You can also run `.\dupclean.exe --portable`.
+- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)** — Run the setup wizard and open DiskSora from the Start menu. Settings stay in your Windows profile under `DiskSora`.
+- **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.
 
-Both builds request administrator privileges. The v0.1.2 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/clearwell/releases/download/v0.1.2/SHA256SUMS).
+Both builds request administrator privileges. The v0.1.2 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/SHA256SUMS).
 
 ## Updates
 
-Close other instances and open **Settings → General → About and updates**. Select **Check for Clearwell updates**. The app checks for a newer stable release on request. After you confirm, it downloads the matching package and verifies its SHA-256 checksum.
+Close other instances and open **Settings → General → About and updates**. Select **Check for DiskSora updates**. The app checks for a newer stable release on request. After you confirm, it downloads the matching package and verifies its SHA-256 checksum.
 
 - **Installed** — Follow the setup wizard to finish the upgrade.
-- **Portable** — Clearwell replaces the executable and restarts. Settings and cache stay in place. If the new process fails to start, Clearwell tries to restore the previous executable.
+- **Portable** — DiskSora replaces the executable and restarts. Settings and cache stay in place. If the new process fails to start, DiskSora tries to restore the previous executable.
 
-You can also keep the verified package for later. See the [release history](https://github.com/timeroar/clearwell/releases) for changes.
+You can also keep the verified package for later. See the [release history](https://github.com/timeroar/DiskSora/releases) for changes.
 
 ## Before you clean up
 
-Clearwell uses the Recycle Bin by default. Check the paths and copies you want to keep before deleting permanently, replacing originals, or creating links. Third-party uninstallers can delete data directly. Clearwell can restore only the items it quarantined.
+DiskSora uses the Recycle Bin by default. Check the paths and copies you want to keep before deleting permanently, replacing originals, or creating links. Third-party uninstallers can delete data directly. DiskSora can restore only the items it quarantined.
 
 <details>
 <summary><strong>Portable storage, media tools, and network access</strong></summary>
@@ -109,17 +109,17 @@ Install Git, rustup, Visual Studio with Desktop development with C++, and the Wi
 
 ```powershell
 rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal --component rustfmt
-cargo +1.100.1-msvc run --locked -p clearwell-desktop
+cargo +1.100.1-msvc run --locked -p disksora-desktop
 ```
 
-Development builds run with your current permissions. If Clearwell cannot read the NTFS index, it falls back to directory traversal.
+Development builds run with your current permissions. If DiskSora cannot read the NTFS index, it falls back to directory traversal.
 
 ```powershell
 cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-To build both packages, install NSIS 3 and run `.\scripts\package-desktop.ps1`. Look in `dist\clearwell-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
+To build both packages, install NSIS 3 and run `.\scripts\package-desktop.ps1`. Look in `dist\disksora-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
 
 </details>
 
@@ -129,6 +129,6 @@ To build both packages, install NSIS 3 and run `.\scripts\package-desktop.ps1`. 
 
 [Security and privacy](SECURITY.md) · [Third-party notices](docs/THIRD_PARTY.md)
 
-Clearwell's original code is by **timeroar** and is available under the [MIT License](LICENSE). The scanning engine includes a modified version of czkawka_core. Software management includes code adapted from RID-Uninstaller. Each upstream project retains its own copyright and license.
+DiskSora's original code is by **timeroar** and is available under the [MIT License](LICENSE). The scanning engine includes a modified version of czkawka_core. Software management includes code adapted from RID-Uninstaller. Each upstream project retains its own copyright and license.
 
-<p align="center"><a href="https://github.com/timeroar/clearwell">timeroar / clearwell</a> · <a href="https://github.com/timeroar/clearwell/releases">Release history</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://github.com/timeroar/DiskSora">timeroar / DiskSora</a> · <a href="https://github.com/timeroar/DiskSora/releases">Release history</a> · <a href="README.zh-CN.md">简体中文</a></p>

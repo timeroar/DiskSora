@@ -18,6 +18,6 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal --component rustfmt
-      - run: cargo +1.100.1-msvc fmt -p clearwell-desktop -p clearwell-software --check
+      - run: cargo +1.100.1-msvc fmt -p disksora-desktop -p disksora-software --check
       - run: cargo +1.100.1-msvc check --workspace --all-targets --locked
       - run: cargo +1.100.1-msvc test --workspace --locked

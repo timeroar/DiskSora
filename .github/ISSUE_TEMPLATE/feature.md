@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a change to a Clearwell workflow
+about: Suggest a change to a DiskSora workflow
 ---
 
 ## What are you trying to do?

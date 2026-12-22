@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="218" viewBox="0 0 420 218" font-family="Segoe UI, Helvetica Neue, Arial, Microsoft YaHei, sans-serif">
+<style>
+:root {--base:#edf4f7;--paper:#fff;--ink:#15344a;--soft:#486678;--line:#d5e4eb;--teal:#007870;--mint:#d8f4ed;--blue:#465db7;--lilac:#e5eaff}
+@media (prefers-color-scheme:dark) {
+ :root {--base:#101f2a;--paper:#1b303e;--ink:#eff9fc;--soft:#adcad8;--line:#324959;--teal:#58ddc3;--mint:#163f41;--blue:#acbbff;--lilac:#2a385c}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .travel {animation:move 7s ease-in-out infinite}
+ .done {animation:done 7s ease infinite}
+ @keyframes move {0%,12%,100%{transform:translate(-120px,51px) scale(.98);opacity:0}21%{opacity:1}45%{transform:translate(0,0);opacity:1}70%,74%{transform:translate(118px,53px);opacity:1}78%,99%{transform:translate(118px,53px);opacity:0}}
+ @keyframes done {0%,74%,100%{opacity:0}80%,96%{opacity:1}}
+}
+</style>
+<rect x="0" y="0" width="420" height="218" rx="15" fill="var(--base)" />
+<text x="20" y="30" font-size="17" fill="var(--ink)" font-weight="650" text-anchor="start">还原单个项目</text><text x="399" y="30" font-size="14" fill="var(--soft)" font-weight="550" text-anchor="end">layout.json</text>
+<rect x="18" y="46" width="384" height="152" rx="10" fill="var(--paper)" /><path d="M91 117Q210 8 328 117" stroke="var(--soft)" opacity=".55" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+<g transform="translate(56 80)" fill="var(--lilac)" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round">
+<path d="M34 0 65 11v20q0 22-31 36Q3 53 3 31V11Z"/>
+<rect x="23" y="29" width="22" height="17" rx="3"/><path d="M27 29v-5a7 7 0 0 1 14 0v5"/></g>
+<g transform="translate(291 88)" fill="var(--mint)" stroke="var(--teal)" stroke-width="2.5" stroke-linejoin="round">
+<path d="M2 49V5q0-4 5-4h21l8 8h32q4 0 4 5v35q0 5-5 5H7q-5 0-5-5Z"/><path d="M3 23H72"/></g>
+<g class="travel"><g transform="translate(196 47)"><path d="M0 0h18l10 10v25H0Z M18 0v10h10 M6 17h16M6 24h12" stroke="var(--teal)" fill="var(--paper)" stroke-width="2" stroke-linejoin="round"/></g></g><g class="done"><circle cx="356" cy="137" r="11" fill="var(--teal)"/><path d="M351 137l3.5 3.5 6.5-7" stroke="var(--paper)" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><text x="90" y="177" font-size="14" fill="var(--blue)" font-weight="600" text-anchor="middle">隔离区</text><text x="328" y="177" font-size="14" fill="var(--teal)" font-weight="600" text-anchor="middle">原目录</text>
+</svg>

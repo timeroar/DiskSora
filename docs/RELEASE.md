@@ -6,28 +6,28 @@ Install Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Window
 
 ```powershell
 .\scripts\package-desktop.ps1 -Tag v0.1.2
-Get-Content .\dist\clearwell-0.1.2\SHA256SUMS
-Get-FileHash .\dist\clearwell-0.1.2\Clearwell-* -Algorithm SHA256
+Get-Content .\dist\disksora-0.1.2\SHA256SUMS
+Get-FileHash .\dist\disksora-0.1.2\DiskSora-* -Algorithm SHA256
 ```
 
 Replace `0.1.2` with the workspace version from `Cargo.toml`. The script rejects a mismatched tag. Both packages use the same GPUI executable with a verified administrator manifest and PerMonitorV2 DPI awareness.
 
 | File | Purpose |
 | --- | --- |
-| `Clearwell-<version>-x64-setup.exe` | Installs to `Program Files\Clearwell` and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
-| `Clearwell-<version>-windows-x64-portable.zip` | Extract to a trusted, writable folder. Leave `Clearwell.portable` beside `dupclean.exe`. |
+| `DiskSora-<version>-x64-setup.exe` | Installs to `Program Files\DiskSora` and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
+| `DiskSora-<version>-windows-x64-portable.zip` | Extract to a trusted, writable folder. Leave `DiskSora.portable` beside `DiskSora.exe`. |
 | `SHA256SUMS` | Lists both package hashes. Recalculate them after signing or repackaging. |
 
 ## Check the update path
 
-Open **Settings → General → About and updates**. The updater uses the system curl over HTTPS to check the latest stable release of `timeroar/clearwell` on request. It accepts only a higher stable semantic version and the matching package type.
+Open **Settings → General → About and updates**. The updater uses the system curl over HTTPS to check the latest stable release of `timeroar/DiskSora` on request. It accepts only a higher stable semantic version and the matching package type.
 
-Private repositories require read access. When anonymous access fails, Windows can use the saved GitHub login from Git, an existing DPAPI configuration, or `CLEARWELL_GITHUB_TOKEN`. Keep credentials out of source files, logs, and packages.
+Private repositories require read access. When anonymous access fails, Windows can use the saved GitHub login from Git, an existing DPAPI configuration, or `DISKSORA_GITHUB_TOKEN`. Keep credentials out of source files, logs, and packages.
 
-After the user confirms, Clearwell downloads the package and checks it against `SHA256SUMS`. It discards failed downloads. The user can save a verified package for later or apply it immediately.
+After the user confirms, DiskSora downloads the package and checks it against `SHA256SUMS`. It discards failed downloads. The user can save a verified package for later or apply it immediately.
 
 - The installed edition starts the setup wizard and exits. If the user cancels setup, they can reopen the previous version.
-- The portable edition reads only `dupclean.exe` from the ZIP root. It keeps settings and cache, saves the previous executable as `dupclean.exe.previous`, and attempts to restore it if the new process fails to launch. The next update replaces this backup. Close all instances before manually restoring the backup. The `--portable` flag still works.
+- The portable edition reads only `DiskSora.exe` from the ZIP root. It keeps settings and cache, saves the previous executable as `DiskSora.exe.previous`, and attempts to restore it if the new process fails to launch. The next update replaces this backup. Close all instances before manually restoring the backup. The `--portable` flag still works.
 
 ## Before publishing
 
@@ -39,6 +39,6 @@ After the user confirms, Clearwell downloads the package and checks it against `
 
 ## Create a release draft
 
-Enable `CLEARWELL_RELEASE_ENABLED` only after the maintainer approves the release. A trusted maintainer can then push a `v<version>` tag matching the workspace version. The [Windows workflow](../.github/workflows/release.yml) builds and checks both packages, then uploads them and `SHA256SUMS` to a GitHub Release draft.
+Enable `DISKSORA_RELEASE_ENABLED` only after the maintainer approves the release. A trusted maintainer can then push a `v<version>` tag matching the workspace version. The [Windows workflow](../.github/workflows/release.yml) builds and checks both packages, then uploads them and `SHA256SUMS` to a GitHub Release draft.
 
 Write the title and release notes in English. Review generated notes for untranslated PR titles, describe changes visible to users, and call out migration steps or known limitations. Check the files, signatures, and hashes before publishing a stable release. Drafts and prereleases are excluded from update checks.
