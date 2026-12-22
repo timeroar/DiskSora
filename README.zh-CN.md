@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="#功能预览">功能</a> · <a href="#下载与安装">下载</a> · <a href="#版本更新">更新</a> · <a href="#从源码构建">构建</a> · <a href="#项目文档">文档</a>
+  <a href="https://disksora.com/">官网</a> · <a href="#功能预览">功能</a> · <a href="#下载与安装">下载</a> · <a href="#版本更新">更新</a> · <a href="#从源码构建">构建</a> · <a href="#项目文档">文档</a>
 </p>
 
 <p align="center">
@@ -69,7 +69,7 @@ DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
 
 ## 下载与安装
 
-从 [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。访问私有仓库时，请先登录有读取权限的 GitHub 账号。
+从 [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。
 
 - **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)**　在向导中选择安装目录，安装后从开始菜单启动 DiskSora。升级时默认沿用原目录。若要更换安装位置，建议先卸载旧版。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
 - **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。

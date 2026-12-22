@@ -103,7 +103,6 @@ for (const link of document.querySelectorAll('[data-package]')) {
     if (article.id === 'installer') {
       find('#package .warning').textContent += language.value === 'en' ? ' The installer is unsigned.' : '此安装包未签名。';
     }
-    find('#package .signin').textContent = find('.access').textContent;
     const download = find('#package a');
     download.href = asset.href;
     download.replaceChildren(...asset.cloneNode(true).childNodes);

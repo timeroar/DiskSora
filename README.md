@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> · <a href="#download">Download</a> · <a href="#updates">Updates</a> · <a href="#build-from-source">Build</a> · <a href="#docs">Docs</a>
+  <a href="https://disksora.com/?lang=en">Website</a> · <a href="#features">Features</a> · <a href="#download">Download</a> · <a href="#updates">Updates</a> · <a href="#build-from-source">Build</a> · <a href="#docs">Docs</a>
 </p>
 
 <p align="center">
@@ -69,7 +69,7 @@ Compare similar images, videos, and music. Explore [large files](screenshots/gpu
 
 ## Download
 
-Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest). Sign in to GitHub with repository access if the release is private.
+Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest).
 
 - **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)** — Choose an installation folder in the wizard and open DiskSora from the Start menu. Upgrades default to the existing folder. To move DiskSora, uninstall the old copy first. Settings stay in your Windows profile under `DiskSora`.
 - **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.

@@ -109,7 +109,7 @@ h3 svg { color: var(--teal); width: 24px; height: 24px }
 article p { margin: 16px 0 24px }
 article a, .notice a { color: var(--teal); width: fit-content; font-weight: 600; margin-top: auto }
 article a:hover, .notice a:hover { text-decoration: underline; text-underline-offset: 4px }
-.notice, .access { font-size: 14px; color: var(--muted); line-height: 1.8 }
+.notice { font-size: 14px; color: var(--muted); line-height: 1.8 }
 .notice svg { vertical-align: middle }
 #faq { max-width: 800px }
 #faq h2 { margin-bottom: 38px }
