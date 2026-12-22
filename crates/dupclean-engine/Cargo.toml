@@ -1,0 +1,54 @@
+[package]
+name = "dupclean-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "扫描与清理引擎（包装 MIT czkawka_core + 本产品增强）"
+
+[dependencies]
+czkawka_core = { workspace = true }
+blake3 = { workspace = true }
+xxhash-rust = { workspace = true }
+crc32fast = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+semver = "1"
+crossbeam-channel = { workspace = true }
+rayon = { workspace = true }
+walkdir = { workspace = true }
+trash = { workspace = true }
+infer = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+directories = { workspace = true }
+dunce = { workspace = true }
+log = { workspace = true }
+parking_lot = { workspace = true }
+glob = "0.3"
+once_cell = { workspace = true }
+csv = { workspace = true }
+humansize = { workspace = true }
+tempfile = { workspace = true }
+image = { workspace = true }
+rust-embed = { workspace = true }
+sha2 = "0.11"
+zip = { version = "8.6", default-features = false, features = ["deflate"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+lzma-rust2 = { version = "0.19", default-features = false, features = ["std", "xz"] }
+tar = "0.4"
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+lzma-rust2 = { version = "0.19", default-features = false, features = ["encoder"] }
+
+[target.'cfg(windows)'.dependencies]
+file-id = "0.2"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_Security"] }
+
+[dev-dependencies]
+czkawka_core = { workspace = true, features = ["cloud-test"] }
+libc = "0.2"
+tempfile = { workspace = true }
+image = { workspace = true }

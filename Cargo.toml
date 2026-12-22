@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+default-members = ["crates/clearwell-desktop"]
+members = [
+    "crates/clearwell-desktop",
+    "crates/clearwell-software",
+    "crates/dupclean-engine",
+    "crates/clearwell-uninstall",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["timeroar"]
+rust-version = "1.100"
+
+[workspace.dependencies]
+czkawka_core = "12.0.2"
+blake3 = "1.5"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+crc32fast = "1.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+crossbeam-channel = "0.5"
+rayon = "1.10"
+walkdir = "2.5"
+trash = "5.2"
+infer = "0.16"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "webp"] }
+anyhow = "1.0"
+thiserror = "2.0"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+directories = "6.0"
+dunce = "1.0"
+log = "0.4"
+tempfile = "3.14"
+parking_lot = "0.12"
+once_cell = "1.20"
+rust-embed = "8.5"
+csv = "1.3"
+humansize = "2.1"
+
+[profile.release]
+panic = "unwind"
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# 本地 MIT 补丁：为 czkawka_core 增加协作暂停（不拷贝 GPL 界面）
+[patch.crates-io]
+czkawka_core = { path = "third_party/czkawka_core" }

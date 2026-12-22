@@ -1,0 +1,23 @@
+name: Windows checks
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_BUILD_OVERRIDE_OPT_LEVEL: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal --component rustfmt
+      - run: cargo +1.100.1-msvc fmt -p clearwell-desktop -p clearwell-software --check
+      - run: cargo +1.100.1-msvc check --workspace --all-targets --locked
+      - run: cargo +1.100.1-msvc test --workspace --locked

@@ -1,0 +1,24 @@
+/target
+**/*.rs.bk
+dupclean-result.*
+dupclean-moved/
+.idea/
+.vscode/
+*.swp
+screenshots/.tmp/
+
+# 本地 Windows Release 安装包、便携包及校验文件
+/dist/
+
+# 本地配置、诊断输出与签名材料
+.env
+.env.*
+!.env.example
+*.log
+*.pfx
+*.p12
+*.key
+*.dmp
+Thumbs.db
+.DS_Store
+/win-package/

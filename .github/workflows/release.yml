@@ -1,0 +1,38 @@
+name: Windows release draft
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    if: vars.CLEARWELL_RELEASE_ENABLED == 'true' && !github.event.deleted
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal
+      - run: choco install nsis -y --no-progress
+      - name: Build and verify Windows packages
+        shell: pwsh
+        run: |
+          ./scripts/package-desktop.ps1 -Tag $env:GITHUB_REF_NAME
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          Set-Location "dist/clearwell-$version"
+          foreach ($line in Get-Content SHA256SUMS) {
+            $hash, $file = $line -split '  ', 2
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash) { throw $file }
+          }
+      - name: Upload release draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          Set-Location "dist/clearwell-$version"
+          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag --draft --generate-notes --title "Clearwell $version" "Clearwell-$version-x64-setup.exe" "Clearwell-$version-windows-x64-portable.zip" SHA256SUMS
