@@ -260,6 +260,14 @@ mod tests {
             );
         }
     }
+
+    // An elevated runner could otherwise read the entire host volume for a tiny fixture.
+    fn start_fixture_scan(tool: ToolKind, preset: &Preset) -> Job {
+        let mut req = request(tool, preset, &AppConfig::default());
+        req.prefer_mft = false;
+        Job::start(req)
+    }
+
     #[test]
     fn disk_preview_never_reduces_the_live_tree_to_a_flat_list() {
         let dir = tempfile::tempdir().unwrap();
@@ -272,7 +280,7 @@ mod tests {
             included: vec![dir.path().to_owned()],
             ..Default::default()
         };
-        let mut job = Job::start(request(ToolKind::DiskUsage, &p, &AppConfig::default()));
+        let mut job = start_fixture_scan(ToolKind::DiskUsage, &p);
         let disk = job.done.recv().unwrap().unwrap().disk.unwrap();
         *job.tree.lock() = disk.tree;
         let mut view = Disk::live(&p.disk_usage);
@@ -311,7 +319,7 @@ mod tests {
             excluded_extensions: vec!["log, tmp".into()],
             ..Default::default()
         };
-        let job = Job::start(request(Temporary, &p, &AppConfig::default()));
+        let job = start_fixture_scan(Temporary, &p);
         let batch = job.done.recv().unwrap().unwrap();
         assert_eq!(batch.results[&BigFiles].files, 2);
         assert_eq!(batch.results[&Temporary].files, 1);
@@ -328,7 +336,7 @@ mod tests {
             recursive: false,
             ..Default::default()
         };
-        let job = Job::start(request(ToolKind::Temporary, &p, &AppConfig::default()));
+        let job = start_fixture_scan(ToolKind::Temporary, &p);
         let batch = job.done.recv().unwrap().unwrap();
         assert_eq!(batch.results[&ToolKind::BigFiles].files, 1);
         assert_eq!(batch.results[&ToolKind::Temporary].files, 0);
@@ -348,7 +356,7 @@ mod tests {
             max_size: 10,
             ..Default::default()
         };
-        let batch = Job::start(request(ToolKind::DiskUsage, &p, &AppConfig::default()))
+        let batch = start_fixture_scan(ToolKind::DiskUsage, &p)
             .done
             .recv()
             .unwrap()
@@ -376,7 +384,7 @@ mod tests {
             ..Default::default()
         };
         for &origin in disksora_engine::tools::free_space::free_space_tools() {
-            let mut job = Job::start(request(origin, &p, &AppConfig::default()));
+            let mut job = start_fixture_scan(origin, &p);
             for &page in disksora_engine::tools::free_space::free_space_tools() {
                 job.last_preview -= std::time::Duration::from_secs(1);
                 job.preview(page);
@@ -386,6 +394,10 @@ mod tests {
                 .recv_timeout(std::time::Duration::from_secs(30))
                 .unwrap()
                 .unwrap();
+            assert!(
+                !job.events.try_iter().any(|event| event.stage == "mft"),
+                "{origin:?} attempted to read the host volume for a temporary fixture"
+            );
             assert_eq!(batch.results.len(), 5);
             assert_eq!(batch.disk.unwrap().tree.nodes[0].size, 4114);
             for (page, count, name) in [
@@ -411,7 +423,7 @@ mod tests {
             included: vec![dir.path().to_owned()],
             ..Default::default()
         };
-        let job = Job::start(request(ToolKind::DiskUsage, &p, &AppConfig::default()));
+        let job = start_fixture_scan(ToolKind::DiskUsage, &p);
         let batch = job
             .done
             .recv_timeout(std::time::Duration::from_secs(30))

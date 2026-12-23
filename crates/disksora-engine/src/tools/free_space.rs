@@ -483,10 +483,6 @@ pub(crate) fn scan_free_space_group(
     req: &ScanRequest,
     control: &ScanControl,
 ) -> Result<ToolResult> {
-    scan_roots(req, control, true)
-}
-
-fn scan_roots(req: &ScanRequest, control: &ScanControl, prefer_mft: bool) -> Result<ToolResult> {
     let out = &req.free_space_out;
     let space = req.big_space.clone().unwrap_or_default();
     *space.lock() = Default::default();
@@ -550,7 +546,7 @@ fn scan_roots(req: &ScanRequest, control: &ScanControl, prefer_mft: bool) -> Res
         ctx.bump_progress(root);
 
         // NTFS: prefer $MFT; any failure falls back to directory walk.
-        if prefer_mft && meta.is_dir() {
+        if req.prefer_mft && meta.is_dir() {
             match crate::mft::try_scan_root_via_mft(
                 req, control, root, &excluded, &allowed, &denied, &suffixes, root_space,
             ) {
@@ -664,6 +660,7 @@ mod tests {
         let out = Arc::new(Mutex::new(FreeSpaceBundle::default()));
         let space = Arc::new(Mutex::new(SpaceTree::default()));
         let req = ScanRequest {
+            prefer_mft: false,
             tool: ToolKind::DiskUsage,
             included: vec![root.to_path_buf()],
             recursive: true,
@@ -720,6 +717,7 @@ mod tests {
         }
         let out = Arc::new(Mutex::new(FreeSpaceBundle::default()));
         let req = ScanRequest {
+            prefer_mft: false,
             tool: ToolKind::DiskUsage,
             included: vec![root.to_path_buf()],
             excluded: vec![hidden],
@@ -749,6 +747,7 @@ mod tests {
         let control = ScanControl::new();
         let out = Arc::new(Mutex::new(FreeSpaceBundle::default()));
         let req = ScanRequest {
+            prefer_mft: false,
             tool: ToolKind::BigFiles,
             included: vec![root.to_path_buf()],
             recursive: true,
@@ -807,6 +806,7 @@ mod tests {
         let root_bg = root.to_path_buf();
         let join = std::thread::spawn(move || {
             let req = ScanRequest {
+                prefer_mft: false,
                 tool: ToolKind::DiskUsage,
                 included: vec![root_bg],
                 recursive: true,
@@ -815,7 +815,7 @@ mod tests {
                 big_count: 20,
                 ..Default::default()
             };
-            scan_roots(&req, &control_bg, false)
+            scan_free_space_group(&req, &control_bg)
         });
 
         let deadline = Instant::now() + Duration::from_secs(8);
@@ -869,6 +869,7 @@ mod tests {
             let space = LiveSpace::default();
             let control = ScanControl::new();
             let req = ScanRequest {
+                prefer_mft: false,
                 tool,
                 included: vec![root.to_owned()],
                 big_space: Some(space.clone()),

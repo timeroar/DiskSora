@@ -97,6 +97,8 @@ pub struct ScanRequest {
     pub bad_names: BadNameOptions,
     pub big_mode: BigMode,
     pub big_count: usize,
+    /// Prefer the NTFS volume index for free-space scans when available.
+    pub prefer_mft: bool,
     /// Optional per-scan index for the interactive space explorer.
     pub big_space: Option<LiveSpace>,
     /// With big_space, return root totals only. The UI builds a complete
@@ -130,6 +132,7 @@ impl Default for ScanRequest {
             bad_names: BadNameOptions::default(),
             big_mode: BigMode::Biggest,
             big_count: 50,
+            prefer_mft: true,
             big_space: None,
             defer_disk_tree: false,
             free_space_out: None,
