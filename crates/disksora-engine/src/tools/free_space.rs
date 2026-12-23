@@ -483,6 +483,10 @@ pub(crate) fn scan_free_space_group(
     req: &ScanRequest,
     control: &ScanControl,
 ) -> Result<ToolResult> {
+    scan_roots(req, control, true)
+}
+
+fn scan_roots(req: &ScanRequest, control: &ScanControl, prefer_mft: bool) -> Result<ToolResult> {
     let out = &req.free_space_out;
     let space = req.big_space.clone().unwrap_or_default();
     *space.lock() = Default::default();
@@ -546,7 +550,7 @@ pub(crate) fn scan_free_space_group(
         ctx.bump_progress(root);
 
         // NTFS: prefer $MFT; any failure falls back to directory walk.
-        if meta.is_dir() {
+        if prefer_mft && meta.is_dir() {
             match crate::mft::try_scan_root_via_mft(
                 req, control, root, &excluded, &allowed, &denied, &suffixes, root_space,
             ) {
@@ -779,8 +783,8 @@ mod tests {
 
     #[test]
     fn siblings_visible_before_heavy_branch_finishes() {
-        // 深度优先会先钻进先创建的 heavy；旧逻辑此时看不到 sibling。
-        // 新逻辑进入根后先挂齐直接子项，因此一碰到 heavy 下的文件就能看到 sibling。
+        // This tests per-file walk events. Elevated NTFS runners can otherwise
+        // use the volume index, which does not emit those events.
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let heavy = root.join("heavy");
@@ -794,7 +798,7 @@ mod tests {
         }
 
         let control = ScanControl::new();
-        let (tx, rx) = crossbeam_channel::unbounded();
+        let (tx, rx) = crossbeam_channel::bounded(0);
         control.attach_progress(tx, "t");
         let space: LiveSpace = Arc::new(Mutex::new(SpaceTree::default()));
         let out = Arc::new(Mutex::new(FreeSpaceBundle::default()));
@@ -811,7 +815,7 @@ mod tests {
                 big_count: 20,
                 ..Default::default()
             };
-            scan_free_space_group(&req, &control_bg)
+            scan_roots(&req, &control_bg, false)
         });
 
         let deadline = Instant::now() + Duration::from_secs(8);
@@ -824,7 +828,7 @@ mod tests {
             let Some(path) = ev.current_path else {
                 continue;
             };
-            if !path.to_string_lossy().contains("heavy") {
+            if ev.stage != "walk" || path.parent() != Some(heavy.as_path()) {
                 continue;
             }
             let tree = space.lock();
@@ -848,7 +852,9 @@ mod tests {
             control.request_stop();
             break;
         }
-        let _ = join.join();
+        // Release any pending progress send before joining the worker.
+        drop(rx);
+        join.join().unwrap().unwrap();
         assert!(saw, "应在 heavy 分支扫描过程中观察到 sibling");
     }
     #[test]
