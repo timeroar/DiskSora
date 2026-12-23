@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="414" height="28" viewBox="0 0 414 28" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="12.5">
 <style>:root{--bg:#eaf1f6;--ink:#38536a;--a:#00796e;--b:#d9f6ed}@media(prefers-color-scheme:dark){:root{--bg:#203441;--ink:#d8e9f6;--a:#72e6d2;--b:#143e3e}}</style>
-<rect x="0" y="1" width="92" height="26" rx="8" fill="var(--b)"/><text x="54.0" y="18.5" text-anchor="middle" fill="var(--a)">v0.1.4</text>
+<rect x="0" y="1" width="92" height="26" rx="8" fill="var(--b)"/><text x="54.0" y="18.5" text-anchor="middle" fill="var(--a)">v0.1.5</text>
 <rect x="100" y="1" width="115" height="26" rx="8" fill="var(--bg)"/><text x="165.5" y="18.5" text-anchor="middle" fill="var(--ink)">Windows x64</text>
 <rect x="223" y="1" width="51" height="26" rx="8" fill="var(--bg)"/><text x="248.5" y="18.5" text-anchor="middle" fill="var(--ink)">Rust</text>
 <rect x="282" y="1" width="70" height="26" rx="8" fill="var(--bg)"/><text x="317.0" y="18.5" text-anchor="middle" fill="var(--ink)">GPUI Kit</text>
