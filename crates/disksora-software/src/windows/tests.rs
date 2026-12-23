@@ -8,6 +8,7 @@ fn request(id: &str, action: &str) -> Request {
         page: page(id).unwrap(),
         action: action.into(),
         indices: Vec::new(),
+        prompt: Some(Box::new(|_, _, _| panic!("unexpected prompt"))),
         dialog: Box::new(|_, _, _| panic!("unexpected dialog")),
         quiet: false,
         scan_after: true,
@@ -90,8 +91,7 @@ fn viewing_updates_and_leftovers_does_not_refresh_or_contact_sources() {
     assert!(!s.has_updates_report() && !s.has_review());
 }
 
-#[test]
-fn only_review_recommendations_are_marked_and_search_removes_hidden_targets() {
+fn review_session() -> Session {
     let item = |owner: &str, recommended| Finding {
         owner: owner.into(),
         target: Target::File {
@@ -105,14 +105,38 @@ fn only_review_recommendations_are_marked_and_search_removes_hidden_targets() {
         size_kb: 1,
         traced: false,
     };
-    let mut s = Session {
+    Session {
         review: Some(Review {
             origin: Origin::Independent,
             items: vec![item("A", true), item("B", false)],
             warnings: vec![],
         }),
         ..Default::default()
-    };
+    }
+}
+
+#[test]
+fn declining_in_app_quarantine_prompt_never_starts_moving_files() {
+    let mut s = review_session();
+    s.displayed = page("leftovers");
+    let mut req = request("leftovers", "quarantine");
+    req.indices = vec![1];
+    let (tx, rx) = std::sync::mpsc::channel();
+    req.prompt = Some(Box::new(move |title, text, confirming| {
+        assert!(confirming);
+        assert_eq!(title, t("move"));
+        assert!(text.contains("B.tmp") && !text.contains("A.tmp"));
+        tx.send(()).unwrap();
+        false
+    }));
+    let result = s.run_with_progress(req, &AtomicBool::new(false), &|_| panic!("unexpected move"));
+    assert!(result.unwrap().is_none());
+    rx.try_recv().unwrap();
+}
+
+#[test]
+fn only_review_recommendations_are_marked_and_search_removes_hidden_targets() {
+    let mut s = review_session();
     let view = s
         .run(request("leftovers", "load"), &AtomicBool::new(false))
         .unwrap()

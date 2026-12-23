@@ -198,7 +198,7 @@ impl Session {
             row.title = title.trim_end().to_owned();
             req.dialog(vec![row], body.to_owned(), false);
         } else {
-            message(&t("details"), &text);
+            req.message(&t("details"), &text);
         }
         Ok(())
     }
@@ -234,7 +234,8 @@ impl Session {
         open::that(dir)
     }
 
-    fn explain(&self, target: Page, i: usize) -> io::Result<()> {
+    fn explain(&self, req: &Request, i: usize) -> io::Result<()> {
+        let target = req.page;
         let provider = preferences::provider()?;
         let title = if target.id == "leftovers" {
             pick(&self.review()?.items, i)?.owner.clone()
@@ -244,14 +245,14 @@ impl Session {
         if !disksora_uninstall::online::short_name(&title) {
             return Err(io::Error::other(t("ai.bad_name")));
         }
-        if confirm(
+        if req.confirm(
             &t("ask"),
             &msg!("ai.confirm", provider.description(), title),
         ) {
             let answer = provider
                 .explain(&title, &disksora_engine::i18n::language())
                 .map_err(|key| io::Error::other(t(key)))?;
-            message(&t("ai.result"), &answer);
+            req.message(&t("ai.result"), &answer);
         }
         Ok(())
     }
@@ -281,7 +282,7 @@ impl Session {
         if !path.is_file() {
             return Err(io::Error::other(t("shortcut.missing")));
         }
-        let exe = scan::shortcut_exe(path);
+        let exe = scan::shortcut_target(path);
         progress(ShortcutStage::Inventory)?;
         let mut inv = inventory::list();
         inv.require_complete()?;
@@ -383,7 +384,7 @@ impl Session {
         let title = append
             .map(|r| msg!("trace.append_to", r.name))
             .unwrap_or_else(|| t("trace.title"));
-        if !confirm(&title, &msg!("trace.confirm", file, description.kind, mode)) {
+        if !req.confirm(&title, &msg!("trace.confirm", file, description.kind, mode)) {
             return Ok(None);
         }
         disksora_uninstall::paths::secure_dir()?;
@@ -496,7 +497,7 @@ impl Session {
             .iter()
             .map(|a| format!("{} · {}", a.name, a.id))
             .collect::<Vec<_>>();
-        if !confirm(
+        if !req.confirm(
             &t("trace.save"),
             &msg!(
                 "trace.link_confirm",
@@ -759,7 +760,7 @@ impl Session {
         } else {
             t("batch.warning")
         };
-        if !confirm(
+        if !req.confirm(
             &title,
             &msg!(
                 "batch.confirm",
@@ -771,7 +772,7 @@ impl Session {
         ) {
             return Ok(None);
         }
-        if !restore && !confirm(&t("batch.last"), &t("batch.last_confirm")) {
+        if !restore && !req.confirm(&t("batch.last"), &t("batch.last_confirm")) {
             return Ok(None);
         }
         let mut issues = Vec::new();
@@ -864,7 +865,7 @@ impl Session {
                 return Ok(None);
             }
             "ai" => {
-                self.explain(target, index()?)?;
+                self.explain(&req, index()?)?;
                 return Ok(None);
             }
             "uninstall" | "force" if target.program() => {
@@ -890,7 +891,7 @@ impl Session {
             }
             "save-record" | "discard" if target.id == "associate" => {
                 let status = if command == "discard" {
-                    if !confirm(&t("trace.discard"), &t("trace.discard_confirm")) {
+                    if !req.confirm(&t("trace.discard"), &t("trace.discard_confirm")) {
                         return Ok(None);
                     }
                     self.pending = None;
@@ -937,7 +938,7 @@ impl Session {
                 if to == TaskElevated {
                     prompt.push_str(&format!("\n\n{}", t("startup.elevated")));
                 }
-                if !confirm(&t("startup.add"), &prompt) {
+                if !req.confirm(&t("startup.add"), &prompt) {
                     return Ok(None);
                 }
                 startup::add(to, &name, &exe, &req.startup_args, &Roots::from_system())?;
@@ -958,7 +959,7 @@ impl Session {
                     "disable" => t("disable"),
                     _ => t("move"),
                 };
-                if !confirm(
+                if !req.confirm(
                     &t("startup.edit"),
                     &msg!(
                         "startup.change",
@@ -973,7 +974,7 @@ impl Session {
             }
             "quarantine" if target.id == "leftovers" => {
                 index()?;
-                if !confirm(
+                if !req.confirm(
                     &t("move"),
                     &msg!("move.confirm", req.indices.len(), summary(&titles()?)),
                 ) {

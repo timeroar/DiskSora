@@ -5,7 +5,8 @@ Unicode true
 !define MUI_UNICON "${MUI_ICON}"
 !define MUI_ABORTWARNING
 SetCompressor /SOLID lzma
-VIProductVersion "${APP_VERSION}.0"
+VIProductVersion "${APP_VERSION_NUMERIC}.0"
+VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "ProductName" "DiskSora"
 VIAddVersionKey "FileDescription" "DiskSora Setup"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"

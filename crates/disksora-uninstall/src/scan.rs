@@ -44,6 +44,7 @@ pub enum Target {
 #[serde(rename_all = "snake_case")]
 pub enum Evidence {
     ShortcutTarget,
+    ScriptProgram,
     MatchingUninstaller,
     ExactCommand,
     /// The folder the installer registered as the program's location.

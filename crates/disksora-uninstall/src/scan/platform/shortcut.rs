@@ -14,20 +14,25 @@ pub enum ShortcutStage {
     Registry,
 }
 
-pub fn shortcut_exe(link: &Path) -> Option<PathBuf> {
+pub fn shortcut_target(link: &Path) -> Option<PathBuf> {
     let _com = links::Com::init();
     if links::msi_product(link).is_some() {
         return None;
     }
     let path = links::target(link)?;
     norm(&path)?;
-    if !path.is_absolute() || !path.extension()?.eq_ignore_ascii_case("exe") {
+    let ext = path.extension()?;
+    if !path.is_absolute()
+        || !["exe", "bat", "cmd"]
+            .iter()
+            .any(|e| ext.eq_ignore_ascii_case(e))
+    {
         return None;
     }
     Some(safety::resolve(&path))
 }
 
-/// An unregistered EXE does not establish ownership of its parent directory.
+/// An unregistered target does not establish ownership of its parent directory.
 /// Only show individually evidenced candidates, never select them automatically.
 pub fn shortcut_items(
     link: &Path,
@@ -39,7 +44,7 @@ pub fn shortcut_items(
     let _com = links::Com::init();
     progress(ShortcutStage::Files)?;
     let changed = || io::Error::other("快捷方式目标已变化，请重新分析");
-    if shortcut_exe(link).as_deref() != Some(exe) {
+    if shortcut_target(link).as_deref() != Some(exe) {
         return Err(changed());
     }
     let other = other_program_dirs(&[], installed, roots);
@@ -68,7 +73,32 @@ pub fn shortcut_items(
         return Err(changed());
     }
     file(exe, Evidence::ShortcutTarget);
-    let product = startup::version_string(&exe.to_string_lossy(), "ProductName");
+    // Never execute or parse a script. A sibling program needs independent
+    // evidence from the shortcut name, script prefix and directory name.
+    let executable = exe
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("exe"));
+    let product = if executable {
+        startup::version_string(&exe.to_string_lossy(), "ProductName")
+    } else {
+        if let Some(name) = link.file_stem().and_then(|s| s.to_str())
+            && !names::name_keys(name).is_empty()
+            && exe
+                .parent()
+                .and_then(Path::file_name)
+                .is_some_and(|dir| dir.eq_ignore_ascii_case(name))
+            && exe
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .is_some_and(|stem| stem.to_lowercase().starts_with(&name.to_lowercase()))
+        {
+            file(
+                &exe.with_file_name(format!("{name}.exe")),
+                Evidence::ScriptProgram,
+            );
+        }
+        String::new()
+    };
     let mut keys = names::name_keys(&product);
     if !keys.is_empty() {
         for name in ["uninstall.exe", "unins000.exe", "unins001.exe"] {
@@ -95,9 +125,11 @@ pub fn shortcut_items(
         }
     }
     progress(ShortcutStage::Data)?;
-    keys.extend(names::name_keys(
-        &exe.file_stem().unwrap_or_default().to_string_lossy(),
-    ));
+    if executable {
+        keys.extend(names::name_keys(
+            &exe.file_stem().unwrap_or_default().to_string_lossy(),
+        ));
+    }
     keys.retain(|key| {
         !installed
             .iter()

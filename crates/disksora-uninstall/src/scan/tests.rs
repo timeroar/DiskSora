@@ -252,4 +252,21 @@ fn unregistered_shortcut_reviews_only_specific_files_and_rechecks_ownership() {
     assert!(shortcut_items(&link, &exe, &[owner], &roots, &|_| Ok(())).is_err());
     save(&sibling);
     assert!(review().is_err());
+
+    let program = s.file(r"Workspace\测试雷达\测试雷达.exe");
+    let unrelated = s.file(r"Workspace\测试雷达\uninstall.exe");
+    for ext in ["bat", "CMD"] {
+        let script = s.file(&format!(r"Workspace\测试雷达\测试雷达Path.{ext}"));
+        save(&script);
+        let rows = shortcut_items(&link, &script, &[], &roots, &|_| Ok(())).unwrap();
+        let paths: Vec<_> = rows
+            .iter()
+            .map(|r| PathBuf::from(r.target.location()))
+            .collect();
+        assert!(paths.contains(&link) && paths.contains(&script) && paths.contains(&program));
+        assert!(!paths.contains(&unrelated));
+        assert!(rows.iter().all(|r| !r.certain));
+    }
+    save(&s.file(r"Workspace\测试雷达\readme.txt"));
+    assert!(shortcut_target(&link).is_none());
 }

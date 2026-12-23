@@ -22,11 +22,25 @@ pub struct RestorePicker {
 }
 
 pub struct Dialog {
+    pub title: Option<String>,
     pub rows: Vec<Entry>,
     pub text: String,
     pub confirming: bool,
     pub picker: Option<RestorePicker>,
-    pub answer: std::sync::mpsc::SyncSender<Reply>,
+    pub answer: Option<std::sync::mpsc::SyncSender<Reply>>,
+}
+
+impl Dialog {
+    pub fn notice(title: String, text: String) -> Self {
+        Self {
+            title: Some(title),
+            rows: vec![],
+            text,
+            confirming: false,
+            picker: None,
+            answer: None,
+        }
+    }
 }
 
 enum Event {
@@ -374,6 +388,7 @@ impl Desktop {
             self.busy = true;
             self.apps.cancel = Some((Arc::new(AtomicBool::new(false)), "stop.update"));
             self.apps.dialog = Some(Dialog {
+                title: None,
                 rows: targets.clone(),
                 text: t(if count == 0 {
                     "updates.network"
@@ -382,7 +397,7 @@ impl Desktop {
                 }),
                 confirming: true,
                 picker: None,
-                answer,
+                answer: Some(answer),
             });
             if mode == "update-click" {
                 self.test_update_confirm(receiver, window, cx);
@@ -538,11 +553,12 @@ impl Desktop {
                 picker.selected.extend([1, 2]);
             }
             self.apps.dialog = Some(Dialog {
+                title: None,
                 rows: vec![],
                 text: "Alpha Studio、Birch Reader、Canvas Tools".into(),
                 confirming: false,
                 picker: Some(picker),
-                answer,
+                answer: Some(answer),
             });
             self.busy = true;
             if mode == "restore-test" {
@@ -553,6 +569,7 @@ impl Desktop {
         let confirming = mode != "details";
         let (answer, receiver) = std::sync::mpsc::sync_channel(1);
         self.apps.dialog = Some(Dialog {
+            title: None,
             rows: targets,
             picker: None,
             confirming,
@@ -561,7 +578,7 @@ impl Desktop {
             } else {
                 "Example Labs\nC:\\Program Files\\Alpha Studio\n1.2.0".into()
             },
-            answer,
+            answer: Some(answer),
         });
         if mode == "cancel" {
             self.test_uninstall_cancel(receiver, window, cx);
@@ -659,12 +676,14 @@ impl Desktop {
                             return;
                         }
                         if this.running()
+                            || this.apps.dialog.is_some()
                             || this.apps.associating()
                             || this.apps.prefs.is_some()
                             || this.sheet.is_some()
                             || this.prompt.is_some()
                         {
-                            operations::info("DiskSora", &t("shortcut.busy"));
+                            this.status = t("shortcut.busy");
+                            cx.notify();
                             return;
                         }
                         this.switch_page(Page::Software, cx, false);
@@ -793,20 +812,26 @@ impl Desktop {
         };
         let (tx, rx) = async_channel::unbounded();
         let sender = tx.clone();
+        let ask = move |title, rows, text, confirming| {
+            let (answer, wait) = std::sync::mpsc::sync_channel(1);
+            sender
+                .try_send(Event::Dialog(Dialog {
+                    title,
+                    rows,
+                    text,
+                    picker: None,
+                    confirming,
+                    answer: Some(answer),
+                }))
+                .is_ok()
+                && matches!(wait.recv(), Ok(Reply::Confirm))
+        };
+        let prompt = ask.clone();
         let request = Request {
-            dialog: Box::new(move |rows, text, confirming| {
-                let (answer, wait) = std::sync::mpsc::sync_channel(1);
-                sender
-                    .try_send(Event::Dialog(Dialog {
-                        rows,
-                        text,
-                        picker: None,
-                        confirming,
-                        answer,
-                    }))
-                    .is_ok()
-                    && matches!(wait.recv(), Ok(Reply::Confirm))
-            }),
+            prompt: Some(Box::new(move |title, text, confirming| {
+                prompt(Some(title.to_owned()), vec![], text.to_owned(), confirming)
+            })),
+            dialog: Box::new(move |rows, text, confirming| ask(None, rows, text, confirming)),
             page: target,
             action: verb.into(),
             indices,
@@ -875,11 +900,12 @@ impl Desktop {
                             review: false,
                         };
                         tx.try_send(Event::Dialog(Dialog {
+                            title: None,
                             rows: Vec::new(),
                             text,
                             confirming: false,
                             picker: Some(picker),
-                            answer,
+                            answer: Some(answer),
                         }))
                         .ok()?;
                         match wait.recv().ok()? {
@@ -959,7 +985,8 @@ impl Desktop {
                                         } else {
                                             e.to_string()
                                         };
-                                        operations::info(&t("failed"), &this.status);
+                                        this.apps.dialog =
+                                            Some(Dialog::notice(t("failed"), this.status.clone()));
                                     }
                                 }
                             }

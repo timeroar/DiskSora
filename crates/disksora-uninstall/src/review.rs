@@ -36,6 +36,7 @@ impl Evidence {
             Self::InstallLocation => "reason.InstallLocation",
             Self::UninstallerFolder => "reason.UninstallerFolder",
             Self::ShortcutTarget => "reason.ShortcutTarget",
+            Self::ScriptProgram => "reason.ScriptProgram",
             Self::MatchingUninstaller => "reason.MatchingUninstaller",
             Self::ExactCommand => "reason.ExactCommand",
             Self::Shortcut => "reason.Shortcut",

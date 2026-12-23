@@ -382,7 +382,7 @@ impl Desktop {
             .child(
                 row()
                     .px_4()
-                    .h(px(47.))
+                    .h(px(56.))
                     .flex_none()
                     .gap_3()
                     .child(
@@ -395,10 +395,21 @@ impl Desktop {
                             .child(icon("chart-pie", rgb(0xffffff).into())),
                     )
                     .child(
-                        div()
-                            .text_size(px(19.))
-                            .font_weight(FontWeight::BOLD)
-                            .child(disksora_engine::PRODUCT_NAME),
+                        col()
+                            .child(
+                                div()
+                                    .text_size(px(18.))
+                                    .line_height(px(22.))
+                                    .font_weight(FontWeight::BOLD)
+                                    .child(disksora_engine::PRODUCT_NAME),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(11.))
+                                    .line_height(px(15.))
+                                    .text_color(c.muted)
+                                    .child(format!("v{}", disksora_engine::VERSION)),
+                            ),
                     ),
             )
             .child(div().px_2().flex_none().child(self.nav_item(

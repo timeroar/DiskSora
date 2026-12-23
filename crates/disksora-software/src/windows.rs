@@ -46,7 +46,10 @@ pub struct View {
     pub custom_name: Option<String>,
 }
 
+pub type Prompt = Box<dyn Fn(&str, &str, bool) -> bool + Send>;
+
 pub struct Request {
+    pub prompt: Option<Prompt>,
     pub dialog: Box<dyn Fn(Vec<Entry>, String, bool) -> bool + Send>,
     pub page: Page,
     pub action: String,
@@ -64,6 +67,21 @@ pub struct Request {
 }
 
 impl Request {
+    fn confirm(&self, title: &str, text: &str) -> bool {
+        match &self.prompt {
+            Some(prompt) => prompt(title, text, true),
+            None => actions::confirm(title, text),
+        }
+    }
+
+    fn message(&self, title: &str, text: &str) {
+        if let Some(prompt) = &self.prompt {
+            prompt(title, text, false);
+        } else {
+            message(title, text);
+        }
+    }
+
     fn dialog(&self, rows: Vec<Entry>, text: String, confirming: bool) -> bool {
         !rows.is_empty() && (self.dialog)(rows, text, confirming)
     }

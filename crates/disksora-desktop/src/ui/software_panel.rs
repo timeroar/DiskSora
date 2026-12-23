@@ -1,7 +1,7 @@
 use super::*;
 mod progress;
 mod restore;
-use crate::software::Reply;
+use crate::software::{Dialog, Reply};
 use crate::software::{Prefs, field};
 use component::button::ButtonVariants;
 use disksora_software::{Entry, page, preferences, t as tr};
@@ -108,7 +108,7 @@ impl Desktop {
                     clear: false,
                 });
             }
-            Err(e) => operations::info(&tr("failed"), &e.to_string()),
+            Err(e) => self.apps.dialog = Some(Dialog::notice(tr("failed"), e.to_string())),
         }
         cx.notify();
     }
@@ -153,7 +153,7 @@ impl Desktop {
                         p.profile.menu = disksora_uninstall::shell::has_menu_entries();
                     }
                     if let Err(e) = result {
-                        operations::info(&tr("failed"), &e.to_string());
+                        this.apps.dialog = Some(Dialog::notice(tr("failed"), e.to_string()));
                     }
                     cx.notify();
                 },
@@ -228,7 +228,10 @@ impl Desktop {
                                         this.status = tr("ai.saved");
                                         this.open_software_preferences(window, cx);
                                     }
-                                    Err(e) => operations::info(&tr("failed"), &e.to_string()),
+                                    Err(e) => {
+                                        this.apps.dialog =
+                                            Some(Dialog::notice(tr("failed"), e.to_string()))
+                                    }
                                 }
                                 cx.notify();
                             })),
@@ -759,7 +762,7 @@ impl Desktop {
 
     pub(crate) fn answer_software(&mut self, accepted: bool, cx: &mut Context<Self>) {
         if let Some(dialog) = self.apps.dialog.take() {
-            if accepted && dialog.confirming {
+            if accepted && dialog.confirming && dialog.title.is_none() {
                 let mut activity = crate::software::Activity::new(cx);
                 (activity.stage, activity.hint) = if self.apps.id() == "updates" {
                     if dialog.rows.is_empty() {
@@ -789,7 +792,9 @@ impl Desktop {
             } else {
                 Reply::Dismiss
             };
-            let _ = dialog.answer.try_send(reply);
+            if let Some(answer) = dialog.answer {
+                let _ = answer.try_send(reply);
+            }
             cx.notify();
         }
     }
@@ -800,7 +805,8 @@ impl Desktop {
             return self.restore_dialog(&dialog.text, picker, c, window, cx);
         }
         let confirming = dialog.confirming;
-        let update = confirming && self.apps.id() == "updates";
+        let plain = dialog.title.is_some();
+        let update = !plain && confirming && self.apps.id() == "updates";
         let checking = update && dialog.rows.is_empty();
         let wide = window.viewport_size().width >= px(840.);
         let mut body = col().min_h_0().p_4().gap_3();
@@ -822,7 +828,14 @@ impl Desktop {
                 cx,
                 |this, cx| this.answer_software(false, cx),
             ));
-        if update {
+        if plain && confirming {
+            footer = footer.child(
+                action("confirm-software", tr("proceed"), cx, |this, cx| {
+                    this.answer_software(true, cx)
+                })
+                .primary(),
+            );
+        } else if update {
             footer = footer.child(
                 action(
                     "confirm-updates",
@@ -858,7 +871,7 @@ impl Desktop {
             );
         }
         let rows = dialog.rows.len().min(7) as f32;
-        if !checking {
+        if !checking && !plain {
             body = body.child(
                 col()
                     .border_1()
@@ -880,20 +893,22 @@ impl Desktop {
                     .child(dialog.text.clone()),
             );
         }
-        if !confirming {
+        if !confirming || plain {
             let mut info = col()
                 .id("software-info")
                 .min_h_0()
                 .overflow_y_scroll()
                 .gap_1();
             for line in dialog.text.lines() {
-                for part in wrap_path(line, if wide { 78 } else { 54 }) {
+                for part in wrap_path(line, if wide && !plain { 78 } else { 54 }) {
                     info = info.child(div().flex_none().child(part));
                 }
             }
             body = body.child(info);
         }
-        let heading = if checking {
+        let heading = if let Some(title) = &dialog.title {
+            title.clone()
+        } else if checking {
             tr("updates.check")
         } else if update {
             tr("updates.heading").replace("{}", &dialog.rows.len().to_string())
@@ -946,7 +961,7 @@ impl Desktop {
             .child(
                 col()
                     .w(
-                        (window.viewport_size().width - px(48.)).min(px(if checking {
+                        (window.viewport_size().width - px(48.)).min(px(if checking || plain {
                             480.
                         } else if update {
                             670.
