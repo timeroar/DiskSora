@@ -9,4 +9,5 @@ https://github.com/timeroar/DiskSora
 Portable mode does not isolate system changes. Review items before cleaning.
 FFmpeg and FFprobe are optional external programs and are not bundled.
 
-See LICENSE for DiskSora and licenses/ for third-party notices.
+See LICENSE and NOTICE. DiskSora uses rawler under LGPL-2.1.
+See licenses/ for terms, credits, Sources.zip and rebuild instructions.

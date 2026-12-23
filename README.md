@@ -121,7 +121,7 @@ cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-To build both packages, install NSIS 3, enable .NET Framework 4.8 with WPF and run `.\scripts\package-desktop.ps1`. Look in `dist\disksora-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
+To build both packages, install Python 3.11 or newer and NSIS 3, enable .NET Framework 4.8 with WPF and run `.\scripts\package-desktop.ps1`. Look in `dist\disksora-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
 
 </details>
 
@@ -129,7 +129,7 @@ To build both packages, install NSIS 3, enable .NET Framework 4.8 with WPF and r
 
 [Contributing](CONTRIBUTING.md) · [Architecture](docs/IMPLEMENTATION.md) · [Desktop testing](docs/GPUI.md) · [Releases](docs/RELEASE.md) · [Agent instructions](AGENTS.md)
 
-[Security and privacy](SECURITY.md) · [Third-party notices](docs/THIRD_PARTY.md)
+[Code of Conduct](CODE_OF_CONDUCT.md) · [Security and privacy](SECURITY.md) · [NOTICE](NOTICE) · [Third-party notices](docs/THIRD_PARTY.md)
 
 DiskSora's original code is by **timeroar** and is available under the [MIT License](LICENSE). The scanning engine includes a modified version of czkawka_core. Software management includes code adapted from RID-Uninstaller. Each upstream project retains its own copyright and license.
 

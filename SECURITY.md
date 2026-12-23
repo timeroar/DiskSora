@@ -1,10 +1,10 @@
 # 安全与隐私
 
-安全修复优先面向 `master` 和最新正式版本。请在报告中注明版本或提交号、Windows 版本、运行权限和是否使用便携模式。
+安全修复优先面向 `main` 和最新正式版本。请在报告中注明版本或提交号、Windows 版本、运行权限和是否使用便携模式。
 
 ## 报告安全问题
 
-若仓库已启用 GitHub 私密漏洞报告，请通过 **Security → Report a vulnerability** 联系维护者 timeroar。入口不可用时，请通过已有私密联系渠道联系维护者，或在公开 Issue 中仅请求建立私密渠道。不要公开漏洞细节、利用样本或敏感日志。
+请通过 GitHub [私密漏洞报告](https://github.com/timeroar/DiskSora/security/advisories/new)（**Security → Report a vulnerability**）联系维护者 timeroar。无法使用 GitHub 时，请发送邮件至 [timeroar.wang@gmail.com](mailto:timeroar.wang@gmail.com)。不要在公开 Issue、讨论或评论中发布漏洞细节、利用样本或敏感日志。
 
 请提供最小复现步骤、预期与实际结果、影响范围和脱敏后的测试样本。使用虚构路径替代用户名、共享目录和文件清单。不要附带 API 密钥、个人数据库、配置目录或完整隔离清单。
 

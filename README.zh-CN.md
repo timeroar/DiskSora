@@ -121,7 +121,7 @@ cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-另装 NSIS 3，启用含 WPF 的 .NET Framework 4.8 并运行 `.\scripts\package-desktop.ps1`，即可在 `dist\disksora-<版本>\` 找到安装包、便携 ZIP 和 `SHA256SUMS`。
+另装 Python 3.11 或更高版本及 NSIS 3，启用含 WPF 的 .NET Framework 4.8 并运行 `.\scripts\package-desktop.ps1`，即可在 `dist\disksora-<版本>\` 找到安装包、便携 ZIP 和 `SHA256SUMS`。
 
 </details>
 
@@ -129,7 +129,7 @@ cargo +1.100.1-msvc test --workspace --locked
 
 [贡献指南](CONTRIBUTING.md) · [代码结构](docs/IMPLEMENTATION.md) · [桌面交互与验收](docs/GPUI.md) · [发布流程](docs/RELEASE.md) · [Agent 约束](AGENTS.md)
 
-[安全与隐私](SECURITY.md) · [第三方声明](docs/THIRD_PARTY.md)
+[行为准则](CODE_OF_CONDUCT.md) · [安全与隐私](SECURITY.md) · [版权声明](NOTICE) · [第三方声明](docs/THIRD_PARTY.md)
 
 作者 **timeroar**。DiskSora 自有代码使用 [MIT 许可](LICENSE)。扫描核心包含修改过的 czkawka_core，软件管理移植并修改了部分 RID-Uninstaller 代码。上游作品保留各自的版权和许可。
 

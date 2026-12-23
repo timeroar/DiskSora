@@ -1,0 +1,32 @@
+DiskSora for Windows
+Copyright (c) 2026 timeroar
+https://github.com/timeroar/DiskSora
+
+DiskSora's original code is available under the MIT License (LICENSE).
+Third-party code and artwork retain their respective licenses.
+
+* czkawka_core (Rafał Mikrut), modified for cancellation, live results,
+  cloud file handling and cache paths. See licenses/czkawka_core.txt.
+* RID-Uninstaller (Buggo404), adapted for software management and the CLI.
+  See licenses/RID-Uninstaller.txt for the port history and MIT notice.
+* GPUI, GPUI Kit and related components (Zed Industries and Longbridge).
+  See licenses/GPUI-Apache-2.0.txt. Lucide and Feather icon licenses
+  and credits are in licenses/Lucide.txt.
+* DiskSora links rawler (Daniel Vogelbacher, Pedro Côrte-Real and
+  contributors). The library and its use are covered by the GNU Lesser
+  General Public License version 2.1 (licenses/rawler-LGPL-2.1.txt).
+  You may modify the work for your own use and reverse engineer it to
+  debug those modifications.
+* option-ext and the Symphonia libraries are used under the Mozilla
+  Public License 2.0 (licenses/MPL-2.0.txt).
+
+Windows packages include the locked dependency inventory in
+licenses/Windows-dependencies.txt and collected upstream notices in
+licenses/Third-party.txt. Extract licenses/Sources.zip and follow
+RELINK.md to rebuild DiskSora with a modified rawler. The archive contains
+the application source, build files and unmodified LGPL and MPL crates.
+Other locked crates are fetched by Cargo. Keep these materials with copies.
+
+For source checkouts, see docs/THIRD_PARTY.md and docs/RELINK.md.
+Versioned source and packages are available at
+https://github.com/timeroar/DiskSora/releases

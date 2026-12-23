@@ -55,6 +55,9 @@ internal sealed partial class Setup
         Require(complete && exitCode == 0, "Installation failed " + error.Text);
         Require(Check("Run").IsChecked == true && Check("Shortcut").IsChecked == true, "Finish defaults");
         Require(!File.Exists(Path.Combine(target, "DiskSora.portable")), "Portable marker");
+        Require(File.ReadAllText(Path.Combine(target, "NOTICE")).Contains("LGPL-2.1"), "Distribution notice");
+        foreach (string name in new[] { "Windows-dependencies.txt", "Third-party.txt", "MPL-2.0.txt", "rawler-LGPL-2.1.txt", "Sources.zip" })
+            Require(new FileInfo(Path.Combine(target, "licenses", name)).Length > 0, "Missing license material: " + name);
         Require(Engine.Validate(target, target) == target, "Upgrade path");
         await Task.Delay(300);
         Capture(Path.Combine(dir, "finish.png"));

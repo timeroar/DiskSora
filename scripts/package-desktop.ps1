@@ -62,11 +62,15 @@ try {
         $license = ($metadata.packages | Where-Object name -eq "disksora-desktop").license
         [IO.File]::WriteAllText("$payload\LICENSE", "DiskSora $version - $license", [Text.UTF8Encoding]::new($false))
     }
+    Copy-Item -LiteralPath "NOTICE" -Destination $payload
     Copy-Item -LiteralPath "packaging/windows/README.txt" -Destination $payload
     $licenses = Join-Path $payload "licenses"
     Copy-Item -LiteralPath "licenses" -Destination $licenses -Recurse
     Copy-Item -LiteralPath "crates/disksora-uninstall/NOTICE" -Destination "$licenses\RID-Uninstaller.txt"
     Copy-Item -LiteralPath "third_party/czkawka_core/LICENSE_MIT" -Destination "$licenses\czkawka_core.txt"
+
+    python "$PSScriptRoot/windows-notices.py" --toolchain $Toolchain --output $licenses
+    if ($LASTEXITCODE -ne 0) { throw "Third-party notice or source verification failed" }
 
     $zip = Join-Path $out "DiskSora-$version-windows-x64-portable.zip"
     $setup = Join-Path $out "DiskSora-$version-x64-setup.exe"

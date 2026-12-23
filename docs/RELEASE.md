@@ -2,7 +2,7 @@
 
 ## Build the packages
 
-Install Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Windows SDK, NSIS 3, and the Windows .NET Framework 4.8 components (WPF and the 64-bit C# compiler). Run these commands from the repository root in PowerShell.
+Install Python 3.11 or newer, Git, Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Windows SDK, NSIS 3, and the Windows .NET Framework 4.8 components (WPF and the 64-bit C# compiler). Run these commands from the repository root in PowerShell.
 
 ```powershell
 .\scripts\package-desktop.ps1 -Tag v0.1.4
@@ -34,6 +34,20 @@ After the user confirms, DiskSora downloads the package and checks it against `S
 
 - The installed edition opens the setup window and exits. If the user cancels setup, they can reopen the previous version.
 - The portable edition reads only `DiskSora.exe` from the ZIP root. It keeps settings and cache, saves the previous executable as `DiskSora.exe.previous`, and attempts to restore it if the new process fails to launch. The next update replaces this backup. Close all instances before manually restoring the backup. The `--portable` flag still works.
+
+## Verify the distribution materials
+
+Run `python scripts/windows-notices.py --output target/notices-check`.
+After dependency changes, inspect the new terms and upstream notices, then
+use `--update` to refresh the checked-in inventory. Review its diff before
+committing. The CI and packaging steps run without this flag and reject drift.
+Build from a clean checkout. Source files in the archive are selected from
+Git-tracked workspace paths. Check that all build inputs are tracked.
+
+Inspect NOTICE and licenses/ in both editions. Extract Sources.zip and follow
+[RELINK.md](RELINK.md) with a local rawler change. Verify versioned source
+archives before publishing. For portable in-app updates, extract the matching
+ZIP to refresh notices and sources alongside the updated executable.
 
 ## Before publishing
 

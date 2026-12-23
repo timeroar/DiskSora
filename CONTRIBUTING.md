@@ -2,6 +2,8 @@
 
 Use **English** for commit subjects and bodies, pull request titles and descriptions, changelogs, and release notes. Keep [README.md](README.md) in English and update [README.zh-CN.md](README.zh-CN.md) alongside it when behavior changes. Day-to-day discussions can be in Simplified Chinese.
 
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Before you start
 
 1. Create a short-lived branch from `main`. Keep each patch focused on one change. For larger changes, describe the use case, compatibility concerns, and how you plan to verify the result.
