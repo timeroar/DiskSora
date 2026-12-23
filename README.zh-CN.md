@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.3"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.3 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.4"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.4 · Windows x64 · Rust · GPUI Kit · MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe"><img src="docs/readme/setup-zh-CN.svg" height="40" alt="下载安装版"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-x64-setup.exe"><img src="docs/readme/setup-zh-CN.svg" height="40" alt="下载安装版"></a>
   &nbsp;
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip"><img src="docs/readme/portable-zh-CN.svg" height="40" alt="下载便携版"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-windows-x64-portable.zip"><img src="docs/readme/portable-zh-CN.svg" height="40" alt="下载便携版"></a>
 </p>
 
 <p align="center">
@@ -65,22 +65,24 @@ DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
   </tr>
 </table>
 
+在**磁盘占用**目录树中，单击选中，双击进入文件夹，按住 **Ctrl** 可多选。拖动“名称”列右侧的分隔线可调整列宽，双击分隔线恢复自动宽度。悬停在名称上可查看完整路径。按 **Shift+Delete** 并确认后将彻底删除所选项目，跳过回收站。
+
 还可以查找[大文件](screenshots/gpui/big-files.png)、临时文件、空文件和空目录，检查损坏文件、错误扩展名、不良文件名和无效链接。常用的目录、排除项和工具选项可以保存为[扫描预设](screenshots/gpui/preset-editor.png)。
 
 ## 下载与安装
 
-从 [v0.1.3](https://github.com/timeroar/DiskSora/releases/tag/v0.1.3) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。
+从 [v0.1.4](https://github.com/timeroar/DiskSora/releases/tag/v0.1.4) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。
 
-- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe)**　在向导中选择安装目录，安装后从开始菜单启动 DiskSora。升级时默认沿用原目录。若要更换安装位置，建议先卸载旧版。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
-- **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。
+- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-x64-setup.exe)**　在首屏选择安装位置、查看许可协议，点击「立即安装」。完成页默认勾选运行 DiskSora 和创建桌面快捷方式。升级时默认沿用原目录。若要更换安装位置，建议先卸载旧版。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
+- **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。
 
-两种发行包运行时都会请求管理员权限。v0.1.3 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/SHA256SUMS) 核对。
+两种发行包运行时都会请求管理员权限。v0.1.4 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.4/SHA256SUMS) 核对。
 
 ## 版本更新
 
 关闭其他 DiskSora 实例，打开 **设置 → 基础设置 → 关于与更新**，点击 **检查 DiskSora 更新**。程序只在你主动检查时查询更高的稳定版本。确认下载后，程序会选择对应的发行包并校验 SHA-256。
 
-- **安装版**会启动安装向导，按提示完成升级。
+- **安装版**会打开安装窗口，确认安装位置后点击「立即安装」。
 - **便携版**会替换主程序并重新启动，保留配置和缓存。新版进程启动失败时，程序会尝试恢复旧版。
 
 也可以保留已校验的文件，稍后手动更新。各版本改动见[发布记录](https://github.com/timeroar/DiskSora/releases)。
@@ -119,7 +121,7 @@ cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-另装 NSIS 3 并运行 `.\scripts\package-desktop.ps1`，即可在 `dist\disksora-<版本>\` 找到安装包、便携 ZIP 和 `SHA256SUMS`。
+另装 NSIS 3，启用含 WPF 的 .NET Framework 4.8 并运行 `.\scripts\package-desktop.ps1`，即可在 `dist\disksora-<版本>\` 找到安装包、便携 ZIP 和 `SHA256SUMS`。
 
 </details>
 

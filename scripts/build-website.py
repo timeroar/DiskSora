@@ -42,6 +42,7 @@ def render(lang, title, description, alt):
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows x64",
         "softwareVersion": version,
+        "logo": BASE + "assets/disksora.svg",
         "author": {"@type": "Person", "name": "timeroar", "url": "https://github.com/timeroar"},
         "license": REPO + "/blob/main/LICENSE",
         "sameAs": REPO,

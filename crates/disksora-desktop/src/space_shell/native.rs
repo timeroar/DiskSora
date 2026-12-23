@@ -42,9 +42,9 @@ fn permitted(path: &Path) -> bool {
         && !cloud_file::recall_required(attr)
 }
 
-pub(crate) fn file_clipboard(path: &Path, cut: bool) -> io::Result<()> {
+pub(crate) fn file_clipboard(paths: &[std::path::PathBuf], cut: bool) -> io::Result<()> {
     use clipboard_win::{Clipboard, raw};
-    if !permitted(path) {
+    if paths.is_empty() || !paths.iter().all(|path| permitted(path)) {
         return Err(io::ErrorKind::PermissionDenied.into());
     }
     let effect =
@@ -59,7 +59,7 @@ pub(crate) fn file_clipboard(path: &Path, cut: bool) -> io::Result<()> {
     for field in [20u32, 0, 0, 0, 1] {
         data.extend(field.to_le_bytes());
     }
-    for unit in wide(path).into_iter().chain([0]) {
+    for unit in paths.iter().flat_map(|p| wide(p)).chain([0]) {
         data.extend(unit.to_le_bytes());
     }
     let _clip = Clipboard::new_attempts(10).map_err(|_| io::Error::last_os_error())?;

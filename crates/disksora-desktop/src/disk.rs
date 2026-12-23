@@ -37,6 +37,7 @@ pub struct Disk {
     live: Option<Live>,
     pub root: usize,
     pub focus: usize,
+    pub picked: HashSet<usize>,
     pub open: HashSet<usize>,
     pub groups: std::collections::HashMap<usize, (usize, u64)>,
     pub expanded_files: HashSet<usize>,
@@ -271,8 +272,21 @@ impl Disk {
             return;
         }
         self.stats = None;
+        self.picked.clear();
         self.focus = id;
         self.rebuild();
+    }
+    pub fn pick(&mut self, id: usize, ctrl: bool, right: bool) -> Option<usize> {
+        if right && self.picked.contains(&id) {
+            return Some(id);
+        }
+        if !ctrl {
+            self.picked.clear();
+        } else if !right && self.picked.remove(&id) {
+            return self.picked.iter().copied().min();
+        }
+        self.picked.insert(id);
+        Some(id)
     }
     pub fn toggle(&mut self, id: usize) {
         if !self.open.remove(&id) {
@@ -379,6 +393,19 @@ impl Disk {
             if !self.is_group(self.rows.len() - 1) && self.open.contains(&id) {
                 stack.extend(self.entries(id, depth + 1).into_iter().rev())
             }
+        }
+        if !self.picked.is_empty() {
+            let mut picked = std::mem::take(&mut self.picked);
+            let mut visible = HashSet::new();
+            for (i, &(id, _)) in self.rows.iter().enumerate() {
+                if !self.is_group(i) && picked.remove(&id) {
+                    visible.insert(id);
+                    if picked.is_empty() {
+                        break;
+                    }
+                }
+            }
+            self.picked = visible;
         }
     }
     fn build_chart(&mut self) {
@@ -541,6 +568,14 @@ mod tests {
         result.finish(&mut d, &mut selected);
         assert_eq!(result.focus, 2);
         assert!(result.expanded_files.contains(&2));
+        result.pick(3, false, false);
+        result.pick(4, true, false);
+        result.sort(Order::Name);
+        assert_eq!(result.picked.len(), 2);
+        result.expanded_files.clear();
+        result.rows_changed();
+        assert!(result.picked.is_empty());
+
         assert_eq!(selected, Some(2));
         tree.reset_count += 1;
         assert!(d.refresh(&tree, &mut selected));
@@ -565,4 +600,17 @@ mod tests {
             assert!((p.rect[2] * p.rect[3] - 0.2).abs() < 0.0001)
         }
     }
+}
+
+#[test]
+fn tree_selection_toggles_and_right_click_preserves_the_batch() {
+    let mut d = Disk::default();
+    assert_eq!(d.pick(1, false, false), Some(1));
+    d.pick(2, true, false);
+    d.pick(1, false, true);
+    assert_eq!(d.picked, HashSet::from([1, 2]));
+    assert_eq!(d.pick(1, true, false), Some(2));
+    d.pick(3, false, true);
+    assert_eq!(d.picked, HashSet::from([3]));
+    assert_eq!(d.pick(3, true, false), None);
 }

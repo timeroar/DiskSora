@@ -118,9 +118,22 @@ if ($MenuInput) {
         throw "Shared scan tab switch failed"
     }
     Write-Output "OK  temporary scan, large files tab and unchanged filters"
+    $treeLog = Join-Path $work "tree-resize.log"
+    & $client --portable --auto-quit-ms=3500 --ui-size=1300x800 --demo=disk --ui-ctx --ui-tree-test 2>$treeLog
+    if ($LASTEXITCODE -ne 0 -or !(Select-String -Path $treeLog -Pattern "tree resize and reset verified")) {
+        Get-Content -LiteralPath $treeLog -Tail 12
+        throw "Directory tree resize failed"
+    }
     foreach ($demo in "disk","duplicates") {
         $stderr = Join-Path $work "$demo-input.log"
-        & $client --portable --auto-quit-ms=3500 --ui-size=1050x735 "--demo=$demo" --ui-ctx --ui-menu-test 2>$stderr
+        # Keep the file and folder in view even on narrow windows.
+        $zoom = @()
+        if ($demo -eq "disk") { $zoom = @("--ui-zoom=b") }
+        & $client --portable --auto-quit-ms=3500 --ui-size=1050x735 "--demo=$demo" --ui-ctx --ui-menu-test @zoom 2>$stderr
+        if ($demo -eq "disk" -and !(Select-String -Path $stderr -Pattern "tree selection verified")) {
+            Get-Content -LiteralPath $stderr -Tail 12
+            throw "Tree selection test failed"
+        }
         if ($LASTEXITCODE -ne 0 -or !(Select-String -Path $stderr -Pattern "menu input verified")) {
             Get-Content -LiteralPath $stderr -Tail 12
             throw "Menu input failed for $demo"

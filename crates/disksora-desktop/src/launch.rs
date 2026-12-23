@@ -68,6 +68,13 @@ fn prepare_demo_fixtures(root: &Path) {
     std::fs::create_dir_all(disk.join("docs")).unwrap();
     std::fs::create_dir_all(disk.join("media")).unwrap();
     std::fs::create_dir_all(disk.join("code")).unwrap();
+    if flag("--ui-tree-test") {
+        std::fs::write(
+            disk.join("RustRover2026.2-项目索引与缓存-WorkspaceStorage-2026-12-23.backup"),
+            [1u8; 128],
+        )
+        .unwrap();
+    }
     std::fs::write(disk.join("a/big.bin"), vec![1u8; 8192 * 40]).unwrap();
     std::fs::write(disk.join("b/sub/small.bin"), vec![2u8; 1024 * 20]).unwrap();
     std::fs::write(disk.join("b/med.bin"), vec![3u8; 4096 * 20]).unwrap();

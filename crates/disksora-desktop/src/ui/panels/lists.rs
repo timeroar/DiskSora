@@ -467,10 +467,29 @@ impl Desktop {
                 } else {
                     pos.map_or(d.rows.len() - 1, |i| i.saturating_sub(1))
                 };
+                d.picked.clear();
+                if !d.is_group(i) {
+                    d.picked.insert(d.rows[i].0);
+                }
                 self.selected = Some(d.rows[i].0);
                 self.group_selected = d.is_group(i);
                 self.scroll.scroll_to_item(i, ScrollStrategy::Center);
                 cx.notify();
+                return;
+            }
+            if key == "escape" {
+                d.picked.clear();
+                self.selected = None;
+                cx.notify();
+                return;
+            }
+            if key == "delete" && !d.picked.is_empty() && !d.is_live() {
+                cx.stop_propagation();
+                self.tree_delete(event.keystroke.modifiers.shift, cx);
+                return;
+            }
+            if key == "f10" && event.keystroke.modifiers.shift && !d.picked.is_empty() {
+                self.tree_menu(point(px(335.), px(245.)), window, cx);
                 return;
             }
             let Some(i) = pos else { return };
@@ -493,7 +512,7 @@ impl Desktop {
                     let path = d.path(id);
                     self.context_action(path, Target::File, "space.open", String::new(), cx)
                 }
-                "escape" => self.selected = None,
+
                 "f10" if event.keystroke.modifiers.shift => {
                     let target = if group {
                         Target::Group

@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 82">
-<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17c8b0"/><stop offset=".58" stop-color="#008b88"/><stop offset="1" stop-color="#045672"/></linearGradient>
-<rect width="82" height="82" rx="24" fill="url(#tile)"/>
-<path d="M41 17a24 24 0 1 0 24 24H41Z" fill="none" stroke="white" stroke-width="4.4" stroke-linejoin="round"/>
-<path d="M48 14a25 25 0 0 1 20 20H48Z" fill="#93ffea"/>
-<path d="M52 20q7 2 10 10" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <title>DiskSora</title>
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="12%" x2="82%" y2="90%">
+      <stop stop-color="#25DCCA"/><stop offset=".55" stop-color="#00B8A9"/><stop offset="1" stop-color="#007D88"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="100%" y1="2%" x2="12%" y2="94%">
+      <stop stop-color="#00B4BC"/><stop offset=".5" stop-color="#008399"/><stop offset="1" stop-color="#064067"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" fill-rule="evenodd" d="M7 61 14 19Q16 7 28 7H55C75 7 89 19 93 34C63 14 28 30 43 46C53 56.667 32 65 7 61Z"/>
+  <path fill="url(#lake)" fill-rule="evenodd" d="M5.33 71C41 80 74 61 58 46C46 34.75 74 30 95 46C96 73 74 93 45 93H15Q1.67 93 3.67 81Z"/>
 </svg>

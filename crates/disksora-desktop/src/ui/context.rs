@@ -120,6 +120,9 @@ fn commands(path: &Path, target: Target, locked: bool) -> Vec<Entry> {
         e(Run("space.open"), "space.open", "open", "O")
             .hint("Enter")
             .group(),
+        e(Run("btn.permanent"), "menu.permanent", "delete-item", "")
+            .hint("Shift+Del")
+            .enabled(!locked),
         archive,
         e(Run("menu.move"), "menu.move", "move", "F").enabled(!locked),
         e(Branch(-1), "space.open_with", "applications", "H")
@@ -287,6 +290,7 @@ impl Pane {
 }
 
 pub(crate) struct Popup {
+    items: Vec<(PathBuf, Target)>,
     path: PathBuf,
     target: Target,
     pub(super) panes: Vec<Pane>,
@@ -393,11 +397,88 @@ impl Desktop {
         if self.running() {
             return;
         }
-        let locked = self.menu_locked(&path);
+        self.show_items(vec![(path, target)], at, window, cx)
+    }
+    fn tree_items(&self) -> Vec<(PathBuf, Target)> {
+        let Some(d) = &self.disk else { return vec![] };
+        if d.is_live() {
+            return vec![];
+        }
+        let mut items: Vec<_> = d
+            .picked
+            .iter()
+            .map(|&id| {
+                (
+                    d.path(id),
+                    if d.node(id).folder.is_some() {
+                        Target::Directory
+                    } else {
+                        Target::File
+                    },
+                )
+            })
+            .collect();
+        items.sort_by(|a, b| a.0.cmp(&b.0));
+        items
+    }
+    pub(in crate::ui) fn tree_menu(
+        &mut self,
+        at: Point<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.running() {
+            self.show_items(self.tree_items(), at, window, cx);
+        }
+    }
+    pub(in crate::ui) fn tree_delete(&mut self, permanent: bool, cx: &mut Context<Self>) {
+        let items = self.tree_items();
+        if self.running() || items.is_empty() {
+            return;
+        }
+        if items.iter().any(|(path, _)| self.menu_locked(path)) {
+            self.status = t("space.open_blocked");
+        } else {
+            self.prompt = Some(Prompt::delete(items, permanent));
+        }
+        cx.notify();
+    }
+    fn show_items(
+        &mut self,
+        items: Vec<(PathBuf, Target)>,
+        at: Point<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some((path, target)) = items.first().cloned() else {
+            return;
+        };
+        let many = items.len() > 1;
+        let locked = items.iter().any(|(p, _)| self.menu_locked(p));
         let size = window.viewport_size();
         let size = (size.width.into(), size.height.into());
-        let entries = commands(&path, target, locked);
-        let root = Pane::new(entries, (at.x.into(), at.y.into()), size, Some(target), &[]);
+        let mut entries = commands(&path, target, locked);
+        if many {
+            entries.retain(|e| {
+                matches!(
+                    e.action,
+                    Run("menu.copy"
+                        | "menu.cut"
+                        | "menu.delete"
+                        | "btn.permanent"
+                        | "menu.add_favorite"
+                        | "menu.add_shelf"
+                        | "label.ctx_copy_full")
+                )
+            });
+        }
+        let root = Pane::new(
+            entries,
+            (at.x.into(), at.y.into()),
+            size,
+            (!many).then_some(target),
+            &[],
+        );
         let blur = cx.observe_window_activation(window, |this, window, cx| {
             if !window.is_window_active() {
                 this.popup = None;
@@ -405,11 +486,12 @@ impl Desktop {
             }
         });
         #[cfg(windows)]
-        let shell = matches!(target, Target::File | Target::Directory)
+        let shell = (!many && matches!(target, Target::File | Target::Directory))
             .then(|| shell_popup::Shell::start(&path, cx));
         self.keyboard.focus(window, cx);
         self.popup =
             Some(Popup {
+                items,
                 path,
                 target,
                 panes: vec![root],
@@ -449,8 +531,11 @@ impl Desktop {
                     shell.invoke(token)
                 }
             }
-            Run(key @ ("btn.rename" | "menu.move" | "menu.delete")) => {
-                let input = (key != "menu.delete").then(|| {
+            Run(key @ ("menu.delete" | "btn.permanent")) => {
+                self.prompt = Some(Prompt::delete(menu.items, key == "btn.permanent"));
+            }
+            Run(key @ ("btn.rename" | "menu.move")) => {
+                let input = Some({
                     let initial = if key == "menu.move" {
                         t("menu.new_folder")
                     } else {
@@ -468,8 +553,7 @@ impl Desktop {
                     input
                 });
                 self.prompt = Some(Prompt {
-                    path: menu.path,
-                    target: menu.target,
+                    items: menu.items,
                     key,
                     input,
                     permanent: false,
@@ -477,6 +561,7 @@ impl Desktop {
                     invalid: false,
                 });
             }
+            Run(key) if menu.items.len() > 1 => self.batch_action(menu.items, key, cx),
             Run(key) => self.context_action(menu.path, menu.target, key, String::new(), cx),
             _ => {}
         }
@@ -535,6 +620,7 @@ impl Desktop {
             "a" if mods.control && mods.shift => Some("menu.add_shelf"),
             "x" if mods.control => Some("menu.cut"),
             "c" if mods.control => Some("menu.copy"),
+            "delete" if mods.shift => Some("btn.permanent"),
             "delete" => Some("menu.delete"),
             "f2" => Some("btn.rename"),
             "enter" if depth == 0 && pane.active.is_none() => {
@@ -707,9 +793,10 @@ impl Desktop {
                 let item = item
                     .id((SharedString::from(format!("popup-{depth}")), i))
                     .rounded(px(7.))
-                    .when(entry.action == Run("label.ctx_exclude"), |d| {
-                        d.text_color(rgb(0xd54b49))
-                    })
+                    .when(
+                        matches!(entry.action, Run("label.ctx_exclude" | "btn.permanent")),
+                        |d| d.text_color(rgb(0xd54b49)),
+                    )
                     .when(!entry.enabled, |d| d.opacity(0.48))
                     .on_hover(cx.listener(move |this, over: &bool, _, cx| {
                         if *over {
@@ -763,13 +850,24 @@ impl Desktop {
 }
 
 pub(crate) struct Prompt {
-    path: PathBuf,
-    target: Target,
+    items: Vec<(PathBuf, Target)>,
     key: &'static str,
     input: Option<Entity<InputState>>,
     permanent: bool,
     second: bool,
     invalid: bool,
+}
+impl Prompt {
+    fn delete(items: Vec<(PathBuf, Target)>, permanent: bool) -> Self {
+        Self {
+            items,
+            key: "menu.delete",
+            input: None,
+            permanent,
+            second: permanent,
+            invalid: false,
+        }
+    }
 }
 impl Desktop {
     pub(in crate::ui) fn accept_prompt(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -792,17 +890,19 @@ impl Desktop {
             return;
         }
         self.keyboard.focus(window, cx);
-        self.context_action(
-            prompt.path,
-            prompt.target,
-            if prompt.second {
-                "btn.permanent"
-            } else {
-                prompt.key
-            },
-            data,
-            cx,
-        );
+        if prompt.input.is_none() {
+            self.batch_action(
+                prompt.items,
+                if prompt.second {
+                    "btn.permanent"
+                } else {
+                    "menu.delete"
+                },
+                cx,
+            );
+        } else if let Some((path, target)) = prompt.items.into_iter().next() {
+            self.context_action(path, target, prompt.key, data, cx)
+        }
     }
     pub(super) fn prompt_dialog(&self, prompt: &Prompt, c: Colors, cx: &Context<Self>) -> Div {
         let mut body = col()
@@ -824,10 +924,24 @@ impl Desktop {
                         prompt.key
                     })),
             )
+            .when(prompt.items.len() > 1, |body| {
+                body.child(i18n::tf(
+                    "menu.selection",
+                    &[("n", &prompt.items.len().to_string())],
+                ))
+            })
             .child(
-                div()
+                col()
+                    .id("confirmed-paths")
+                    .max_h(px(180.))
+                    .overflow_y_scroll()
                     .text_color(c.muted)
-                    .child(prompt.path.display().to_string()),
+                    .children(
+                        prompt
+                            .items
+                            .iter()
+                            .map(|(path, _)| div().flex_none().child(path.display().to_string())),
+                    ),
             );
         if let Some(input) = &prompt.input {
             body = body.child(Input::new(input)).when(prompt.invalid, |d| {
@@ -837,7 +951,7 @@ impl Desktop {
             body = body.child(
                 div()
                     .text_color(rgb(0xdd4747))
-                    .child(t("label.confirm_perm")),
+                    .child(t("menu.permanent_warning")),
             )
         } else {
             body = body.child(

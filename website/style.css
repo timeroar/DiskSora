@@ -33,7 +33,7 @@ header { height: 86px; display: grid; grid-template-columns: 1fr auto 1fr; align
 .brand, nav, nav a, .tools, .repo, .language, .release, .actions, .button, figcaption, button, summary, h3, article a, footer, footer a {
   display: flex; align-items: center; gap: 9px;
 }
-.brand { width: fit-content; font-size: 26px; font-weight: 700; letter-spacing: -1.15px; gap: 10px }
+.brand { width: fit-content; flex-shrink: 0 }
 .brand img { filter: drop-shadow(0 3px 4px #00857c1c) }
 nav { gap: clamp(20px, 2.8vw, 44px) }
 nav a, .tools { font-size: 15px; font-weight: 500 }
@@ -115,7 +115,6 @@ article a:hover, .notice a:hover { text-decoration: underline; text-underline-of
 #faq h2 { margin-bottom: 38px }
 #faq summary { font-size: 18px; padding-block: 24px }
 footer { gap: 28px; padding: 36px 0; color: var(--muted); border-top: 1px solid var(--line); font-size: 14px }
-footer .brand { font-size: 21px; color: var(--ink) }
 footer span { margin-right: auto }
 dialog { color: var(--ink); border: none; padding: 0; border-radius: 19px; max-width: 94vw; box-shadow: 0 20px 120px #08273950 }
 dialog::backdrop { background: #092538ad; backdrop-filter: blur(6px) }
@@ -147,8 +146,7 @@ code { display: block; font-weight: 400; color: var(--ink); margin-top: 5px; ove
 }
 @media (max-width: 800px) {
   header { height: 72px; display: flex; justify-content: space-between }
-  .brand { font-size: 23px; gap: 8px }
-  .brand img { width: 32px; height: 32px }
+  header .brand img { width: auto; height: 32px }
   #menu { display: flex; padding: 10px 0 10px 5px }
   nav { display: none; position: absolute; inset: 66px 0 auto; border-radius: 16px; background: white; padding: 12px 22px; box-shadow: 0 10px 50px #0f42592b }
   nav.open { display: block }
@@ -199,8 +197,7 @@ code { display: block; font-weight: 400; color: var(--ink); margin-top: 5px; ove
   #package { padding: 22px }
 }
 @media (max-width: 385px) {
-  .brand { font-size: 20px }
-  .brand img { width: 28px; height: 28px }
+  header .brand img { width: auto; height: 28px }
   .language span { display: none }
   .button { font-size: 14px; padding: 0 10px }
   html:lang(en) .actions .button { font-size: 13px; padding: 0 7px }

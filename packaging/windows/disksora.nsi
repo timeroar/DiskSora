@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 !define MUI_ICON "..\..\crates\disksora-desktop\winres\disksora.ico"
 !define MUI_UNICON "${MUI_ICON}"
-!define MUI_ABORTWARNING
+SilentInstall silent
 SetCompressor /SOLID lzma
 VIProductVersion "${APP_VERSION_NUMERIC}.0"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
@@ -14,25 +14,15 @@ VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 timeroar"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\DiskSora"
 Name "DiskSora"
 OutFile "${SETUP_PATH}"
-RequestExecutionLevel admin
-!insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "${PAYLOAD}\LICENSE"
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckDirectory
-!insertmacro MUI_PAGE_DIRECTORY
-!insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\DiskSora.exe"
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "$(DesktopShortcut)"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopShortcut
-!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-!insertmacro MUI_PAGE_FINISH
+!ifdef SETUP_TEST
+    RequestExecutionLevel user
+!else
+    RequestExecutionLevel admin
+!endif
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
-LangString DesktopShortcut ${LANG_ENGLISH} "Create a desktop shortcut"
-LangString DesktopShortcut ${LANG_SIMPCHINESE} "创建桌面快捷方式"
-
 LangString FolderConflict ${LANG_ENGLISH} "Choose a separate folder for DiskSora to avoid overwriting existing files."
 LangString FolderConflict ${LANG_SIMPCHINESE} "请选择单独的安装目录，以免覆盖已有文件。"
 
@@ -56,24 +46,21 @@ Function CheckDirectory
     FindClose $0
 FunctionEnd
 
-Function DesktopShortcut
-    SetShellVarContext all
-    SetRegView 64
-    CreateShortcut "$DESKTOP\DiskSora.lnk" "$INSTDIR\DiskSora.exe"
-    WriteRegDWORD HKLM "${ARP}" "DesktopShortcut" 1
-FunctionEnd
-
 Function .onInit
     ${IfNot} ${RunningX64}
         MessageBox MB_ICONSTOP "DiskSora requires 64-bit Windows."
         Abort
     ${EndIf}
     SetRegView 64
+    !ifdef SETUP_TEST
+    StrCpy $PreviousDir ""
+    !else
     ReadRegStr $PreviousDir HKLM "${ARP}" "InstallLocation"
     ${If} $PreviousDir != ""
     ${AndIfNot} ${FileExists} "$PreviousDir\DiskSora.exe"
         StrCpy $PreviousDir ""
     ${EndIf}
+    !endif
     ; Preserve an explicit /D= override. Otherwise reuse the installed location.
     ${If} $INSTDIR == ""
         ${If} $PreviousDir != ""
@@ -87,11 +74,14 @@ FunctionEnd
 Section
     SetShellVarContext all
     SetRegView 64
-    IfSilent 0 +2
     Call CheckDirectory
+    ClearErrors
     SetOutPath "$INSTDIR"
-    File /r "${PAYLOAD}\*"
+    File /r /x DiskSora.portable "${PAYLOAD}\*"
     WriteUninstaller "$INSTDIR\uninstall.exe"
+    !ifdef SETUP_TEST
+    CreateShortcut "$INSTDIR\TestStart.lnk" "$INSTDIR\DiskSora.exe"
+    !else
     CreateShortcut "$SMPROGRAMS\DiskSora.lnk" "$INSTDIR\DiskSora.exe"
     WriteRegStr HKLM "${ARP}" "URLInfoAbout" "https://github.com/timeroar/DiskSora"
     WriteRegStr HKLM "${ARP}" "InstallLocation" "$INSTDIR"
@@ -102,6 +92,9 @@ Section
     WriteRegStr HKLM "${ARP}" "UninstallString" '"$INSTDIR\uninstall.exe"'
     WriteRegDWORD HKLM "${ARP}" "NoModify" 1
     WriteRegDWORD HKLM "${ARP}" "NoRepair" 1
+    !endif
+    IfErrors 0 +2
+    Abort
 SectionEnd
 
 Section "Uninstall"

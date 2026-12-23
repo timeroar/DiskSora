@@ -2,11 +2,21 @@ use super::*;
 // Exercise hit testing through GPUI on temporary fixtures only. These events
 // are confined to this window and never move the desktop pointer.
 fn click(window: &mut Window, cx: &mut App, position: Point<Pixels>, button: MouseButton) {
+    click_with(window, cx, position, button, Modifiers::default(), 1);
+}
+fn click_with(
+    window: &mut Window,
+    cx: &mut App,
+    position: Point<Pixels>,
+    button: MouseButton,
+    modifiers: Modifiers,
+    click_count: usize,
+) {
     window.dispatch_event(
         PlatformInput::MouseMove(MouseMoveEvent {
             position,
             pressed_button: None,
-            modifiers: Modifiers::default(),
+            modifiers,
         }),
         cx,
     );
@@ -14,8 +24,8 @@ fn click(window: &mut Window, cx: &mut App, position: Point<Pixels>, button: Mou
         PlatformInput::MouseDown(MouseDownEvent {
             position,
             button,
-            modifiers: Modifiers::default(),
-            click_count: 1,
+            modifiers,
+            click_count,
             first_mouse: false,
         }),
         cx,
@@ -24,8 +34,8 @@ fn click(window: &mut Window, cx: &mut App, position: Point<Pixels>, button: Mou
         PlatformInput::MouseUp(MouseUpEvent {
             position,
             button,
-            modifiers: Modifiers::default(),
-            click_count: 1,
+            modifiers,
+            click_count,
         }),
         cx,
     );
@@ -320,12 +330,168 @@ impl Desktop {
         })
     }
 
+    pub(in crate::ui) fn test_tree_columns(&self, window: &mut Window, cx: &Context<Self>) {
+        use crate::ui::panels::{FIXED, PAD};
+        let view = cx.weak_entity();
+        window.on_next_frame(move |window, cx| {
+            let bounds = view
+                .update(cx, |this, _| this.tree_scroll.bounds())
+                .unwrap();
+            let start = bounds.origin + point(bounds.size.width - px(FIXED - PAD + 6.), px(14.));
+            let end = start + point(px(116.), px(0.));
+            let modifiers = Modifiers::default();
+            let button = MouseButton::Left;
+            window.dispatch_event(
+                PlatformInput::MouseMove(MouseMoveEvent {
+                    position: start,
+                    pressed_button: None,
+                    modifiers,
+                }),
+                cx,
+            );
+            window.dispatch_event(
+                PlatformInput::MouseDown(MouseDownEvent {
+                    position: start,
+                    button,
+                    modifiers,
+                    click_count: 1,
+                    first_mouse: false,
+                }),
+                cx,
+            );
+            for position in [start + point(px(12.), px(0.)), end] {
+                window.dispatch_event(
+                    PlatformInput::MouseMove(MouseMoveEvent {
+                        position,
+                        pressed_button: Some(button),
+                        modifiers,
+                    }),
+                    cx,
+                );
+            }
+            window.dispatch_event(
+                PlatformInput::MouseUp(MouseUpEvent {
+                    position: end,
+                    button,
+                    modifiers,
+                    click_count: 1,
+                }),
+                cx,
+            );
+            window.on_next_frame(move |window, cx| {
+                view.update(cx, |this, _| {
+                    let width = this
+                        .config
+                        .tree_name_width
+                        .expect("drag should resize the name column");
+                    assert!((width + FIXED - f32::from(bounds.size.width) - 116.).abs() < 2.);
+                    assert!(this.tree_scroll.max_offset().x >= px(114.));
+                    assert!(this.disk.as_ref().unwrap().order == Order::Size);
+                })
+                .unwrap();
+                click_with(window, cx, end, button, modifiers, 2);
+                view.update(cx, |this, _| {
+                    assert_eq!(this.config.tree_name_width, None);
+                    eprintln!("tree resize and reset verified");
+                })
+                .unwrap();
+                window.dispatch_event(
+                    PlatformInput::MouseMove(MouseMoveEvent {
+                        position: bounds.origin + point(px(94.), px(43.)),
+                        pressed_button: None,
+                        modifiers,
+                    }),
+                    cx,
+                );
+            });
+        });
+    }
+
     pub(in crate::ui) fn test_menu_input(&self, window: &mut Window, cx: &mut Context<Self>) {
         let disk = self.current() == Some(DiskUsage);
         let original = self.page;
         let view = cx.weak_entity();
         window.on_next_frame(move |window, cx| {
             let position = point(px(315.), px(if disk { 235. } else { 199. }));
+            if disk && crate::arg("--ui-zoom=").as_deref() == Some("b") {
+                let (index, id) = view
+                    .update(cx, |this, _| {
+                        let d = this.disk.as_ref().unwrap();
+                        let index = d
+                            .rows
+                            .iter()
+                            .enumerate()
+                            .position(|(i, r)| !d.is_group(i) && d.node(r.0).folder.is_some())
+                            .unwrap();
+                        (index, d.rows[index].0)
+                    })
+                    .unwrap();
+                let folder = point(px(315.), px(235. + 29. * (index - 1) as f32));
+                click(window, cx, folder, MouseButton::Left);
+                view.update(cx, |this, _| {
+                    let d = this.disk.as_ref().unwrap();
+                    assert!(d.focus != id && d.picked.contains(&id));
+                })
+                .unwrap();
+                click_with(
+                    window,
+                    cx,
+                    position,
+                    MouseButton::Left,
+                    Modifiers {
+                        control: true,
+                        ..Default::default()
+                    },
+                    1,
+                );
+                click(window, cx, folder, MouseButton::Right);
+                let paths = view
+                    .update(cx, |this, cx| {
+                        let menu = this.popup.as_ref().unwrap();
+                        assert_eq!(menu.items.len(), 2);
+                        let i = menu.panes[0]
+                            .entries
+                            .iter()
+                            .position(|e| e.action == Run("btn.permanent"))
+                            .unwrap();
+                        this.menu_pick(0, i, window, cx);
+                        let prompt = this.prompt.take().unwrap();
+                        assert!(prompt.second);
+                        prompt.items
+                    })
+                    .unwrap();
+                for key in ["shift-delete", "delete"] {
+                    window.dispatch_event(
+                        PlatformInput::KeyDown(KeyDownEvent {
+                            keystroke: Keystroke::parse(key).unwrap(),
+                            is_held: false,
+                            prefer_character_input: false,
+                        }),
+                        cx,
+                    );
+                    view.update(cx, |this, _| {
+                        let prompt = this.prompt.take().unwrap();
+                        assert_eq!(prompt.items, paths);
+                        assert_eq!(prompt.second, key == "shift-delete");
+                    })
+                    .unwrap();
+                }
+                click(window, cx, folder, MouseButton::Left);
+                click_with(
+                    window,
+                    cx,
+                    folder,
+                    MouseButton::Left,
+                    Modifiers::default(),
+                    2,
+                );
+                view.update(cx, |this, cx| {
+                    assert_eq!(this.disk.as_ref().unwrap().focus, id);
+                    this.up_directory(cx);
+                })
+                .unwrap();
+                eprintln!("tree selection verified");
+            }
             click(window, cx, position, MouseButton::Right);
             let at = view
                 .update(cx, |this, _| {
@@ -339,7 +505,14 @@ impl Desktop {
                         if disk { Target::File } else { Target::Result }
                     );
                     let root = &popup.panes[0];
-                    let i = if disk { 11 } else { 5 };
+                    let i = if disk {
+                        root.entries
+                            .iter()
+                            .position(|e| e.action == super::Command::Explorer)
+                            .unwrap()
+                    } else {
+                        5
+                    };
                     point(px(root.x + 90.), px(root.y + root.offsets[i] + 16.))
                 })
                 .unwrap();

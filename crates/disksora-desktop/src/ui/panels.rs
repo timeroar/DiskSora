@@ -1,7 +1,83 @@
 use super::*;
 use crate::{chart::tint, disk::Stats};
+use component::{InteractiveElementExt as _, scroll::ScrollableElement};
 mod lists;
 mod settings;
+
+const MIN_NAME: f32 = 164.;
+const MAX_NAME: f32 = 900.;
+const SIZE: f32 = 84.;
+const FILES: f32 = 70.;
+const FOLDERS: f32 = 66.;
+const SHARE: f32 = 94.;
+const DATE: f32 = 76.;
+pub(in crate::ui) const PAD: f32 = 12.;
+const GAP: f32 = 6.;
+pub(in crate::ui) const FIXED: f32 = SIZE + FILES + FOLDERS + SHARE + DATE + 2. * PAD + 5. * GAP;
+
+fn indent(depth: usize) -> Div {
+    div()
+        .flex_none()
+        .w(px((depth.min(12) * 14) as f32))
+        .max_w(relative(0.48))
+}
+
+fn tree_row() -> Div {
+    row().w_full().px(px(PAD)).gap(px(GAP)).h(px(29.))
+}
+
+#[derive(Clone)]
+struct ResizeName;
+impl Render for ResizeName {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        Empty
+    }
+}
+
+struct NameTip {
+    name: String,
+    path: String,
+    colors: Colors,
+}
+impl Render for NameTip {
+    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let c = self.colors;
+        let width = f32::from(window.viewport_size().width).min(480.) - 32.;
+        let lines = |s: &str| {
+            wrap_path(s, (width / 9.) as usize)
+                .map(|part| div().flex_none().child(part))
+                .collect::<Vec<_>>()
+        };
+        col()
+            .id("tree-tip")
+            .overflow_y_scroll()
+            .w(px(width))
+            .max_h(window.viewport_size().height * 0.65)
+            .p_3()
+            .gap_1()
+            .bg(c.bg)
+            .border_1()
+            .border_color(c.border)
+            .rounded_md()
+            .shadow_md()
+            .text_size(px(13.))
+            .text_color(c.text)
+            .child(
+                col()
+                    .flex_none()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .children(lines(&self.name)),
+            )
+            .when(self.path != self.name, |tip| {
+                tip.child(
+                    col()
+                        .flex_none()
+                        .text_color(c.muted)
+                        .children(lines(&self.path)),
+                )
+            })
+    }
+}
 
 fn date_cell(modified: u64, c: Colors) -> Div {
     let date = (modified > 0)
@@ -13,23 +89,110 @@ fn date_cell(modified: u64, c: Colors) -> Div {
                 .to_string()
         })
         .unwrap_or_default();
-    value(date, 86.).text_size(px(12.)).text_color(c.muted)
-}
-fn share_cell(ratio: f32, color: Hsla, c: Colors) -> Div {
-    let label = if ratio >= 1. {
-        "100%".into()
-    } else if ratio > 0. && ratio < 0.001 {
-        "<0.1%".into()
-    } else {
-        format!("{:.1}%", ratio * 100.)
-    };
-    row()
-        .w(px(104.))
-        .flex_none()
-        .child(div().flex_1().child(bar(ratio, color, c)))
-        .child(value(label, 52.))
+    value(date, DATE).text_size(px(12.)).text_color(c.muted)
 }
 impl Desktop {
+    // Only the share bar absorbs unused space when the user fixes the name width.
+    fn share_column(&self, cell: Div) -> Div {
+        cell.w(px(SHARE))
+            .flex_none()
+            .when(self.config.tree_name_width.is_some(), |el| el.flex_grow_1())
+    }
+    fn share_cell(&self, ratio: f32, color: Hsla, c: Colors) -> Div {
+        let label = if ratio >= 1. {
+            "100%".into()
+        } else if ratio > 0. && ratio < 0.001 {
+            "<0.1%".into()
+        } else {
+            format!("{:.1}%", ratio * 100.)
+        };
+        self.share_column(row())
+            .child(div().flex_1().child(bar(ratio, color, c)))
+            .child(value(label, 52.))
+    }
+    fn tree_name_cell(&self) -> Div {
+        let cell = row().gap_1().min_w_0().overflow_hidden();
+        match self.config.tree_name_width {
+            Some(width) => cell.flex_none().w(px(width.clamp(MIN_NAME, MAX_NAME))),
+            None => cell.flex_1(),
+        }
+    }
+
+    fn tree_name_header(&self, label: String, c: Colors, cx: &Context<Self>) -> impl IntoElement {
+        self.tree_name_cell()
+            .h_full()
+            .gap_0()
+            .on_drag_move(cx.listener(|this, e: &DragMoveEvent<ResizeName>, _, cx| {
+                let width = f32::from(e.event.position.x - e.bounds.origin.x) + 6.;
+                this.config.tree_name_width = Some(width.clamp(MIN_NAME, MAX_NAME));
+                cx.notify();
+            }))
+            .child(
+                grow()
+                    .id("sort-name")
+                    .cursor_pointer()
+                    .child(label)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        if let Some(d) = &mut this.disk {
+                            d.sort(Order::Name);
+                            cx.notify();
+                        }
+                    })),
+            )
+            .child(
+                div()
+                    .id("tree-name-resize")
+                    .h_full()
+                    .w(px(12.))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .cursor_col_resize()
+                    .hover(move |s| s.bg(c.active))
+                    .child(
+                        div()
+                            .w(px(2.))
+                            .h(px(16.))
+                            .rounded_sm()
+                            .bg(c.muted.opacity(0.55)),
+                    )
+                    .on_drag(ResizeName, |_, _, _, cx| cx.new(|_| ResizeName))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                            if event.click_count == 2 {
+                                this.config.tree_name_width = None;
+                                this.tree_scroll.set_offset(point(px(0.), px(0.)));
+                                cx.notify();
+                            }
+                        }),
+                    ),
+            )
+    }
+
+    fn name_tip(&self, id: usize, cell: Div, c: Colors, cx: &Context<Self>) -> impl IntoElement {
+        let weak = cx.weak_entity();
+        cell.id(("tree-name", id)).hoverable_tooltip(move |_, cx| {
+            let (name, path) = weak
+                .upgrade()
+                .and_then(|view| {
+                    let d = view.read(cx).disk.as_ref()?;
+                    Some((
+                        d.get(id)?.name.to_string_lossy().into_owned(),
+                        d.path(id).display().to_string(),
+                    ))
+                })
+                .unwrap_or_default();
+            cx.new(|_| NameTip {
+                name,
+                path,
+                colors: c,
+            })
+            .into()
+        })
+    }
+
     pub(super) fn space(&self, c: Colors, wide: bool, cx: &Context<Self>) -> AnyElement {
         let d = self.disk.as_ref().unwrap();
         let focus = d.focus;
@@ -68,6 +231,12 @@ impl Desktop {
                 }))
                 .child(action("parent", "↑", cx, Self::up_directory));
         }
+        if d.picked.len() > 1 {
+            head = head.child(div().text_color(c.accent).child(i18n::tf(
+                "menu.selection",
+                &[("n", &d.picked.len().to_string())],
+            )));
+        }
         head = head.child(grow());
         if !d.is_live() {
             head = head
@@ -91,41 +260,39 @@ impl Desktop {
             )));
         }
         head = head.child(
-            value(bytes(n.size), 94.)
+            value(bytes(n.size), SIZE)
                 .text_color(c.accent)
                 .font_weight(FontWeight::SEMIBOLD),
         );
-        let mut cols = row()
-            .px_3()
-            .gap_2()
+        let mut cols = tree_row()
             .bg(c.panel)
             .text_color(c.muted)
             .text_size(px(12.))
-            .h(px(29.))
             .flex_none();
         for (i, (label, order, w)) in [
             ("col.name", Order::Name, 0.),
-            ("space.logical", Order::Size, 94.),
-            ("space.files", Order::Count, 54.),
-            ("space.folders", Order::Folders, 64.),
-            ("space.date", Order::Modified, 86.),
+            ("space.logical", Order::Size, SIZE),
+            ("space.files", Order::Count, FILES),
+            ("space.folders", Order::Folders, FOLDERS),
+            ("space.date", Order::Modified, DATE),
         ]
         .into_iter()
         .enumerate()
         {
             if order == Order::Modified {
-                cols = cols.child(value(t("space.share"), 104.))
+                cols = cols
+                    .child(self.share_column(div().text_right().truncate().child(t("space.share"))))
             }
             let suffix = if order == d.order {
                 if d.reverse { " ↑" } else { " ↓" }
             } else {
                 ""
             };
-            let cell = if w == 0. {
-                grow()
-            } else {
-                div().w(px(w)).text_right().flex_none()
-            };
+            if order == Order::Name {
+                cols = cols.child(self.tree_name_header(format!("{}{suffix}", t(label)), c, cx));
+                continue;
+            }
+            let cell = div().w(px(w)).text_right().flex_none();
             cols = cols.child(
                 cell.id(("sort", i))
                     .cursor_pointer()
@@ -156,28 +323,44 @@ impl Desktop {
             .border_1()
             .border_color(c.border)
             .overflow_hidden()
-            .child(head)
+            .child(head);
+        let width = self
+            .config
+            .tree_name_width
+            .unwrap_or(MIN_NAME)
+            .clamp(MIN_NAME, MAX_NAME);
+        let mut grid = col()
+            .w_full()
+            .min_w(px(width + FIXED))
+            .h_full()
+            .flex_none()
             .child(cols);
         if focus != 0 {
             let Some(folder) = n.folder.as_ref() else {
                 return div().child(t("space.no_data")).into_any_element();
             };
             let path = current.clone();
-            left = left.child(
-                row()
+            grid = grid.child(
+                tree_row()
                     .id("tree-root")
-                    .px_3()
-                    .h(px(29.))
                     .text_size(px(13.))
                     .flex_none()
                     .bg(c.active)
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(icon("chart-pie", c.accent))
-                    .child(grow().child(location.clone()))
-                    .child(value(bytes(n.size), 94.))
-                    .child(value(number(folder.files), 54.))
-                    .child(value(number(folder.folders), 64.))
-                    .child(share_cell(1., c.accent, c))
+                    .child(
+                        self.name_tip(
+                            focus,
+                            self.tree_name_cell()
+                                .child(icon("chart-pie", c.accent))
+                                .child(grow().child(location.clone())),
+                            c,
+                            cx,
+                        ),
+                    )
+                    .child(value(bytes(n.size), SIZE))
+                    .child(value(number(folder.files), FILES))
+                    .child(value(number(folder.folders), FOLDERS))
+                    .child(self.share_cell(1., c.accent, c))
                     .child(date_cell(n.modified, c))
                     .on_mouse_down(
                         MouseButton::Right,
@@ -187,7 +370,20 @@ impl Desktop {
                     ),
             );
         }
-        left = left.child(table);
+        left = left.child(
+            col()
+                .flex_1()
+                .child(
+                    div()
+                        .id("tree-columns")
+                        .size_full()
+                        .overflow_x_scroll()
+                        .lock_scroll_axis()
+                        .track_scroll(&self.tree_scroll)
+                        .child(grid.child(table)),
+                )
+                .horizontal_scrollbar(&self.tree_scroll),
+        );
         if d.can_show_more() {
             left = left.child(action("show-more", t("space.more"), cx, |this, cx| {
                 if let Some(d) = &mut this.disk {
@@ -365,50 +561,52 @@ impl Desktop {
         let (id, depth) = d.rows[i];
         if d.is_group(i) {
             let (count, size) = d.groups[&id];
-            return row()
+            return tree_row()
                 .id(("file-group", id))
                 .when(self.group_selected && self.selected == Some(id), |r| {
                     r.bg(c.active)
                 })
                 .text_size(px(13.))
                 .text_color(c.accent)
-                .w_full()
-                .h(px(29.))
-                .pl(px(14. + depth.min(12) as f32 * 14.))
-                .pr_3()
                 .cursor_pointer()
                 .hover(move |e| e.bg(c.panel))
-                .child(icon(
-                    if d.expanded_files.contains(&id) {
-                        "chevron-down"
-                    } else {
-                        "chevron-right"
-                    },
-                    c.muted,
-                ))
-                .child(icon("copy", c.accent))
-                .child(grow().child(i18n::tf(
-                    if count == 1 {
-                        "space.file_group_one"
-                    } else {
-                        "space.file_group"
-                    },
-                    &[("n", &count.to_string())],
-                )))
-                .child(value(bytes(size), 94.))
-                .child(value(count.to_string(), 54.))
-                .child(value("", 64.))
-                .child(share_cell(d.share(i), c.accent, c))
-                .child(value("", 86.))
+                .child(
+                    self.tree_name_cell()
+                        .child(indent(depth))
+                        .child(icon(
+                            if d.expanded_files.contains(&id) {
+                                "chevron-down"
+                            } else {
+                                "chevron-right"
+                            },
+                            c.muted,
+                        ))
+                        .child(icon("copy", c.accent))
+                        .child(grow().child(i18n::tf(
+                            if count == 1 {
+                                "space.file_group_one"
+                            } else {
+                                "space.file_group"
+                            },
+                            &[("n", &count.to_string())],
+                        ))),
+                )
+                .child(value(bytes(size), SIZE))
+                .child(value(count.to_string(), FILES))
+                .child(value("", FOLDERS))
+                .child(self.share_cell(d.share(i), c.accent, c))
+                .child(value("", DATE))
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |this, event: &MouseDownEvent, window, cx| {
-                        if let Some(d) = &this.disk
+                        if let Some(d) = &mut this.disk
                             && id != 0
                         {
+                            d.picked.clear();
                             this.group_selected = true;
                             this.selected = Some(id);
-                            this.menu(d.path(id), Target::Group, event.position, window, cx)
+                            let path = d.path(id);
+                            this.menu(path, Target::Group, event.position, window, cx)
                         }
                     }),
                 )
@@ -416,6 +614,7 @@ impl Desktop {
                     this.group_selected = true;
                     this.selected = Some(id);
                     if let Some(d) = &mut this.disk {
+                        d.picked.clear();
                         if !d.expanded_files.remove(&id) {
                             d.expanded_files.insert(id);
                         }
@@ -435,11 +634,7 @@ impl Desktop {
                 .find(|p| p.id == id)
                 .map_or(usize::MAX, |p| p.color),
         );
-        let mut name = row()
-            .flex_1()
-            .min_w_0()
-            .gap_1()
-            .pl(px((depth.min(12) * 14) as f32));
+        let mut name = self.tree_name_cell().child(indent(depth));
         if folder.is_some_and(|f| !f.children.is_empty()) {
             name = name.child(
                 div()
@@ -477,53 +672,54 @@ impl Desktop {
                 color,
             ))
             .child(grow().child(node.name.to_string_lossy().into_owned()));
-        row()
-            .w_full()
+        tree_row()
             .id(("node", id))
-            .h(px(29.))
-            .px_3()
             .text_size(px(13.))
             .cursor_pointer()
             .when(d.active() == Some(id), |el| {
                 el.bg(c.active).text_color(c.accent)
             })
-            .when(!self.group_selected && self.selected == Some(id), |el| {
-                el.bg(c.active)
-            })
+            .when(d.picked.contains(&id), |el| el.bg(c.active))
             .hover(move |el| el.bg(c.active))
-            .child(name)
-            .child(value(bytes(node.size), 94.))
+            .child(self.name_tip(id, name, c, cx))
+            .child(value(bytes(node.size), SIZE))
             .child(
-                value(folder.map(|f| number(f.files)).unwrap_or_default(), 54.).text_color(c.muted),
-            )
-            .child(
-                value(folder.map(|f| number(f.folders)).unwrap_or_default(), 64.)
+                value(folder.map(|f| number(f.files)).unwrap_or_default(), FILES)
                     .text_color(c.muted),
             )
-            .child(share_cell(ratio, color, c))
+            .child(
+                value(
+                    folder.map(|f| number(f.folders)).unwrap_or_default(),
+                    FOLDERS,
+                )
+                .text_color(c.muted),
+            )
+            .child(self.share_cell(ratio, color, c))
             .child(date_cell(node.modified, c))
-            .on_click(cx.listener(move |this, _, window, cx| {
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 this.keyboard.focus(window, cx);
-                this.open_node(id, cx)
+                let ctrl = event.modifiers().control;
+                if let Some(d) = &mut this.disk {
+                    this.group_selected = false;
+                    let double = !ctrl
+                        && event.click_count() == 2
+                        && this.selected == Some(id)
+                        && d.picked.contains(&id);
+                    this.selected = d.pick(id, ctrl, false);
+                    if double && d.node(id).folder.is_some() {
+                        this.open_node(id, cx)
+                    } else {
+                        cx.notify()
+                    }
+                }
             }))
             .on_mouse_down(
                 MouseButton::Right,
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {
-                    if let Some(d) = &this.disk {
-                        let path = d.path(id);
+                    if let Some(d) = &mut this.disk {
                         this.group_selected = false;
-                        this.selected = Some(id);
-                        this.menu(
-                            path,
-                            if d.node(id).folder.is_some() {
-                                Target::Directory
-                            } else {
-                                Target::File
-                            },
-                            event.position,
-                            window,
-                            cx,
-                        )
+                        this.selected = d.pick(id, event.modifiers.control, true);
+                        this.tree_menu(event.position, window, cx);
                     }
                 }),
             )

@@ -65,6 +65,7 @@ mod tests {
         let (mut cfg, _) = load(root.clone());
         cfg.language = "zh-TW".into();
         cfg.accent_index = 3;
+        cfg.tree_name_width = Some(415.);
         let cache = tmp.path().join("custom");
         cfg.cache_override = Some(cache.clone());
         cfg.presets.push(Preset {
@@ -81,6 +82,7 @@ mod tests {
         assert_eq!(read.language, "zh-TW");
         assert_eq!(read.cache_dir(), cache);
         assert_eq!(read.accent_index, 3);
+        assert_eq!(read.tree_name_width, Some(415.));
         assert_eq!(read.presets[0].name, "样本");
         assert_eq!(theme, Some(false));
         save(&read, None).unwrap();

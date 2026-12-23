@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.3"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.3 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.4"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.4 · Windows x64 · Rust · GPUI Kit · MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
   &nbsp;
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
 </p>
 
 <p align="center">
@@ -65,22 +65,24 @@ Select a demo to see the actual interface. The demos use sample data.
   </tr>
 </table>
 
+In the **Disk usage** tree, click to select, double-click to open a folder, or hold **Ctrl** to select multiple items. Drag the divider after **Name** to resize the column. Double-click it to reset the width. Hover over a name to see the full path. **Shift+Delete** asks for confirmation before permanently deleting the selection without using the Recycle Bin.
+
 Compare similar images, videos, and music. Explore [large files](screenshots/gpui/big-files.png), temporary files, and empty files or folders. Check for broken files, incorrect extensions, invalid names, or broken links. Save folders, exclusions, and options as a [scan preset](screenshots/gpui/preset-editor.png).
 
 ## Download
 
-Choose a **Windows x64** package from [v0.1.3](https://github.com/timeroar/DiskSora/releases/tag/v0.1.3) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest).
+Choose a **Windows x64** package from [v0.1.4](https://github.com/timeroar/DiskSora/releases/tag/v0.1.4) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest).
 
-- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe)** — Choose an installation folder in the wizard and open DiskSora from the Start menu. Upgrades default to the existing folder. To move DiskSora, uninstall the old copy first. Settings stay in your Windows profile under `DiskSora`.
-- **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.
+- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-x64-setup.exe)** — Choose the installation folder and review the license on the first screen. Launch and desktop shortcut options are checked by default on completion. Upgrades default to the existing folder. To move DiskSora, uninstall the old copy first. Settings stay in your Windows profile under `DiskSora`.
+- **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.
 
-Both builds request administrator privileges. The v0.1.3 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/SHA256SUMS).
+Both builds request administrator privileges. The v0.1.4 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.4/SHA256SUMS).
 
 ## Updates
 
 Close other instances and open **Settings → General → About and updates**. Select **Check for DiskSora updates**. The app checks for a newer stable release on request. After you confirm, it downloads the matching package and verifies its SHA-256 checksum.
 
-- **Installed** — Follow the setup wizard to finish the upgrade.
+- **Installed** — Confirm the installation folder and select **Install now**.
 - **Portable** — DiskSora replaces the executable and restarts. Settings and cache stay in place. If the new process fails to start, DiskSora tries to restore the previous executable.
 
 You can also keep the verified package for later. See the [release history](https://github.com/timeroar/DiskSora/releases) for changes.
@@ -119,7 +121,7 @@ cargo +1.100.1-msvc check --workspace --all-targets --locked
 cargo +1.100.1-msvc test --workspace --locked
 ```
 
-To build both packages, install NSIS 3 and run `.\scripts\package-desktop.ps1`. Look in `dist\disksora-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
+To build both packages, install NSIS 3, enable .NET Framework 4.8 with WPF and run `.\scripts\package-desktop.ps1`. Look in `dist\disksora-<version>\` for the installer, portable ZIP, and `SHA256SUMS`.
 
 </details>
 

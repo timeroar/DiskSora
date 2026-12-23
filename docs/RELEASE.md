@@ -2,21 +2,27 @@
 
 ## Build the packages
 
-Install Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Windows SDK, and NSIS 3. Run these commands from the repository root in PowerShell.
+Install Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Windows SDK, NSIS 3, and the Windows .NET Framework 4.8 components (WPF and the 64-bit C# compiler). Run these commands from the repository root in PowerShell.
 
 ```powershell
-.\scripts\package-desktop.ps1 -Tag v0.1.3
-Get-Content .\dist\disksora-0.1.3\SHA256SUMS
-Get-FileHash .\dist\disksora-0.1.3\DiskSora-* -Algorithm SHA256
+.\scripts\package-desktop.ps1 -Tag v0.1.4
+Get-Content .\dist\disksora-0.1.4\SHA256SUMS
+Get-FileHash .\dist\disksora-0.1.4\DiskSora-* -Algorithm SHA256
 ```
 
-Replace `0.1.3` with the workspace version from `Cargo.toml`. The script rejects a mismatched tag. Both packages use the same GPUI executable with a verified administrator manifest and PerMonitorV2 DPI awareness.
+Replace `0.1.4` with the workspace version from `Cargo.toml`. The script rejects a mismatched tag. Both packages use the same GPUI executable with a verified administrator manifest and PerMonitorV2 DPI awareness.
 
 | File | Purpose |
 | --- | --- |
 | `DiskSora-<version>-x64-setup.exe` | Lets you choose a folder (default `Program Files\DiskSora`), reuses the installed path on upgrade, and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
 | `DiskSora-<version>-windows-x64-portable.zip` | Extract to a trusted, writable folder. Leave `DiskSora.portable` beside `DiskSora.exe`. |
 | `SHA256SUMS` | Lists both package hashes. Recalculate them after signing or repackaging. |
+
+## Verify Windows setup
+
+Run `.\scripts\package-desktop.ps1 -TestSetup` for isolated English and Simplified Chinese setup tests. The script reports the screenshot directories. Test builds extract the actual application to a new folder with spaces and Chinese characters, use a local test shortcut, skip machine registration and simulate application launch.
+
+The setup EXE embeds the WPF interface, background artwork, MIT license and NSIS engine. The first screen lets users edit the destination, review the license and install directly. Consent starts checked. Clearing it disables installation. On completion the launch and desktop shortcut options both start checked and apply on Finish. Silent setup accepts `/S` with an optional final `/D=C:\Path With Spaces\DiskSora` and skips the finish actions.
 
 ## Check the update path
 
@@ -26,7 +32,7 @@ Private repositories require read access. When anonymous access fails, Windows c
 
 After the user confirms, DiskSora downloads the package and checks it against `SHA256SUMS`. It discards failed downloads. The user can save a verified package for later or apply it immediately.
 
-- The installed edition starts the setup wizard and exits. If the user cancels setup, they can reopen the previous version.
+- The installed edition opens the setup window and exits. If the user cancels setup, they can reopen the previous version.
 - The portable edition reads only `DiskSora.exe` from the ZIP root. It keeps settings and cache, saves the previous executable as `DiskSora.exe.previous`, and attempts to restore it if the new process fails to launch. The next update replaces this backup. Close all instances before manually restoring the backup. The `--portable` flag still works.
 
 ## Before publishing

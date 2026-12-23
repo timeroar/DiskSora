@@ -89,6 +89,7 @@ struct Desktop {
     keep: disksora_engine::selection::KeepRule,
     batch: Option<batch::Progress>,
     sort: Option<disk::Order>,
+    tree_scroll: ScrollHandle,
     scroll: UniformListScrollHandle,
 }
 
@@ -174,6 +175,7 @@ impl Desktop {
             keep: disksora_engine::selection::KeepRule::Suggested,
             batch: None,
             sort: None,
+            tree_scroll: ScrollHandle::new(),
             scroll: UniformListScrollHandle::new(),
         };
         view.keyboard.focus(window, cx);
@@ -241,6 +243,9 @@ impl Desktop {
     }
     fn filter(&mut self) {
         self.selected = None;
+        if let Some(d) = &mut self.disk {
+            d.picked.clear();
+        }
         self.scroll = UniformListScrollHandle::new();
         self.scroll.scroll_to_item_strict(0, ScrollStrategy::Top);
         self.visible.clear();

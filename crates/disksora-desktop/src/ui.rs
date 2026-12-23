@@ -384,15 +384,15 @@ impl Desktop {
                     .px_4()
                     .h(px(56.))
                     .flex_none()
-                    .gap_3()
+                    .gap_2()
                     .child(
-                        div()
-                            .p_2()
-                            .rounded_lg()
-                            .bg(rgb(PALETTE
-                                [self.config.accent_index.min(PALETTE.len() - 1)]
-                            .0))
-                            .child(icon("chart-pie", rgb(0xffffff).into())),
+                        img(if cx.theme().is_dark() {
+                            "brand/disksora-dark.png"
+                        } else {
+                            "brand/disksora.png"
+                        })
+                        .size(px(36.))
+                        .flex_none(),
                     )
                     .child(
                         col()
@@ -719,6 +719,8 @@ impl Render for Desktop {
                 self.test_disk_options(window, cx);
             } else if self.demo_dir.is_some() && flag("--ui-space-test") {
                 self.test_space_tabs(window, cx);
+            } else if k == DiskUsage && self.demo_dir.is_some() && flag("--ui-tree-test") {
+                self.test_tree_columns(window, cx);
             } else if self.demo_dir.is_some() && flag("--ui-menu-test") {
                 self.test_menu_input(window, cx);
             } else {

@@ -69,6 +69,95 @@ impl Desktop {
                 .and_then(|k| self.results.get(&k))
                 .is_some_and(|r| r.partial)
     }
+    pub fn batch_action(
+        &mut self,
+        items: Vec<(PathBuf, Target)>,
+        key: &'static str,
+        cx: &mut gpui_kit::Context<Self>,
+    ) {
+        if self.running() || items.is_empty() {
+            return;
+        }
+        if items.iter().any(|(path, target)| {
+            !matches!(target, Target::File | Target::Directory)
+                || (matches!(key, "menu.delete" | "btn.permanent" | "menu.cut")
+                    && self.menu_locked(path))
+        }) {
+            self.status = t("space.open_blocked");
+            cx.notify();
+            return;
+        }
+        let dir = self.config.config_dir();
+        match key {
+            "menu.delete" | "btn.permanent" => self.run(cx, move || {
+                let report = files::delete(&items, key == "btn.permanent")?;
+                let mut failures: Vec<_> = report
+                    .failed
+                    .into_iter()
+                    .map(|(path, reason)| format!("{} · {reason}", path.display()))
+                    .collect();
+                if !report.ok.is_empty()
+                    && let Err(e) = files::Saved::read(&dir).and_then(|mut saved| {
+                        let mut changed = false;
+                        for path in &report.ok {
+                            changed |= saved.update(path, None);
+                        }
+                        if changed {
+                            saved.write(&dir)?;
+                        }
+                        Ok(())
+                    })
+                {
+                    failures.push(format!("{} {e}", t("menu.list_error")));
+                }
+                let message = if failures.is_empty() {
+                    t("menu.done")
+                } else {
+                    format!("{} · {}", t("menu.failed"), failures[0])
+                };
+                Ok(Outcome::Removed(message, report.ok, failures))
+            }),
+            "label.ctx_copy_full" => {
+                let value = items
+                    .iter()
+                    .map(|(path, _)| path.display().to_string())
+                    .collect::<Vec<_>>()
+                    .join("\r\n");
+                cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(value));
+                self.status = t("menu.done");
+                cx.notify();
+            }
+            "menu.add_shelf" | "menu.add_favorite" => {
+                let shelf = key == "menu.add_shelf";
+                match files::Saved::read(&dir).and_then(|mut saved| {
+                    for (path, _) in items {
+                        saved.add(path, shelf);
+                    }
+                    saved.write(&dir)
+                }) {
+                    Ok(()) => self.library(shelf, cx),
+                    Err(e) => {
+                        self.status = e.to_string();
+                        cx.notify();
+                    }
+                }
+            }
+            #[cfg(windows)]
+            "menu.cut" | "menu.copy" => self.run(cx, move || {
+                let paths: Vec<_> = items.into_iter().map(|(p, _)| p).collect();
+                for path in &paths {
+                    files::check(path)?;
+                }
+                space_shell::file_clipboard(&paths, key == "menu.cut")?;
+                Ok(Outcome::Info(t(if key == "menu.cut" {
+                    "menu.cut_ready"
+                } else {
+                    "menu.copy_ready"
+                })))
+            }),
+            _ => {}
+        }
+    }
     pub fn context_action(
         &mut self,
         path: PathBuf,
@@ -87,8 +176,8 @@ impl Desktop {
             .current()
             .unwrap_or(disksora_engine::ToolKind::DiskUsage);
         match key {
-            "menu.add_shelf" | "menu.add_favorite" => {
-                return self.save_location(path, key == "menu.add_shelf", false, cx);
+            "menu.add_shelf" | "menu.add_favorite" | "menu.cut" | "menu.copy" => {
+                return self.batch_action(vec![(path, target)], key, cx);
             }
             "label.ctx_copy_full" | "label.ctx_copy_parent" | "label.ctx_copy_name" => {
                 let value = match key {
@@ -139,10 +228,7 @@ impl Desktop {
                 }
             }
             _ => {
-                let mutation = matches!(
-                    key,
-                    "btn.rename" | "menu.move" | "menu.delete" | "btn.permanent" | "menu.cut"
-                );
+                let mutation = matches!(key, "btn.rename" | "menu.move");
                 if mutation
                     && (self.menu_locked(&path)
                         || target == Target::Group
@@ -166,20 +252,10 @@ impl Desktop {
                             changed = true;
                             Some(files::relocate(&path, &data, key == "menu.move")?)
                         }
-                        "menu.delete" | "btn.permanent" => {
-                            files::delete(&path, key == "btn.permanent")?;
-                            changed = true;
-                            None
-                        }
                         "menu.zip" => Some(files::archive(&path)?),
                         "label.ctx_open" | "label.ctx_open_parent" => {
                             files::check(&parent)?;
                             open::that(parent)?;
-                            None
-                        }
-                        #[cfg(windows)]
-                        "menu.cut" | "menu.copy" => {
-                            space_shell::file_clipboard(&path, key == "menu.cut")?;
                             None
                         }
                         #[cfg(windows)]
@@ -205,13 +281,7 @@ impl Desktop {
                     let mut message = dest
                         .as_ref()
                         .map(|p| p.display().to_string())
-                        .unwrap_or_else(|| {
-                            t(match key {
-                                "menu.cut" => "menu.cut_ready",
-                                "menu.copy" => "menu.copy_ready",
-                                _ => "menu.done",
-                            })
-                        });
+                        .unwrap_or_else(|| t("menu.done"));
                     if changed {
                         if let Err(err) = files::Saved::read(&dir).and_then(|mut s| {
                             if s.update(&path, dest.as_deref()) {

@@ -13,6 +13,7 @@ fn disk_commands_keep_original_order_groups_and_shortcuts() {
             Run("btn.rename"),
             Run("menu.delete"),
             Run("space.open"),
+            Run("btn.permanent"),
             Run("menu.zip"),
             Run("menu.move"),
             Branch(-1),
@@ -35,9 +36,10 @@ fn disk_commands_keep_original_order_groups_and_shortcuts() {
         rows.iter().map(|e| e.access.as_str()).collect::<String>(),
         "opfhqlaxri"
     );
-    assert!(rows[5].label.contains("demo.zip"));
+    assert_eq!(rows[5].hint, "Shift+Del");
+    assert!(rows[6].label.contains("demo.zip"));
     assert_eq!(
-        [&rows[4].hint, &rows[9].hint, &rows[12].hint].map(String::as_str),
+        [&rows[4].hint, &rows[10].hint, &rows[13].hint].map(String::as_str),
         ["Enter", "Ctrl+Shift+A", "Alt+Enter"]
     );
     for e in rows {
@@ -53,7 +55,7 @@ fn disk_commands_keep_original_order_groups_and_shortcuts() {
 fn protected_directory_and_file_group_cannot_mutate() {
     let path = Path::new("dir");
     let rows = commands(path, Target::Directory, true);
-    for i in [0, 2, 3, 6, 7, 13] {
+    for i in [0, 2, 3, 5, 7, 8, 14] {
         assert!(!rows[i].enabled)
     }
     let rows = commands(path, Target::Group, false);
@@ -85,10 +87,10 @@ fn edge_anchor_flips_submenu_and_bounds_long_lists() {
         Some(Target::File),
         &[],
     );
-    assert_eq!(root.h, 395.);
+    assert_eq!(root.h, 425.);
     assert_eq!(root.offsets[4], 60.);
     assert_eq!((root.x + root.w, root.y + root.h), (872., 562.));
-    root.active = Some(11);
+    root.active = root.entries.iter().position(|e| e.action == Explorer);
     let parents = [root];
     let rows = explorer(path);
     #[cfg(windows)]
@@ -104,4 +106,17 @@ fn edge_anchor_flips_submenu_and_bounds_long_lists() {
         &parents,
     );
     assert_eq!((long.y, long.h), (8., 554.));
+}
+
+#[test]
+fn permanent_delete_starts_at_irreversible_confirmation() {
+    let items = vec![
+        ("file".into(), Target::File),
+        ("folder".into(), Target::Directory),
+    ];
+    let recycle = super::Prompt::delete(items.clone(), false);
+    assert!(!recycle.permanent && !recycle.second);
+    let prompt = super::Prompt::delete(items.clone(), true);
+    assert!(prompt.permanent && prompt.second);
+    assert_eq!(prompt.items, items);
 }

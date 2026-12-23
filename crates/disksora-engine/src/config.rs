@@ -40,6 +40,8 @@ pub struct AppConfig {
     pub window_height: f32,
     #[serde(default = "default_col_name")]
     pub col_name_width: f32,
+    #[serde(default)]
+    pub tree_name_width: Option<f32>,
     #[serde(default = "default_col_meta")]
     pub col_meta_width: f32,
     #[serde(default)]
@@ -148,6 +150,7 @@ impl Default for AppConfig {
             window_width: 1360.0,
             window_height: 860.0,
             col_name_width: 360.0,
+            tree_name_width: None,
             col_meta_width: 160.0,
             custom_select: CustomSelectRule::default(),
         }

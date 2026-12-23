@@ -1,5 +1,5 @@
 # Build both Windows x64 packages from the same verified executable.
-param([string]$Toolchain = "1.100.1-msvc", [string]$Tag)
+param([string]$Toolchain = "1.100.1-msvc", [string]$Tag, [switch]$TestSetup)
 $ErrorActionPreference = "Stop"
 Push-Location (Join-Path $PSScriptRoot "..")
 try {
@@ -70,8 +70,21 @@ try {
 
     $zip = Join-Path $out "DiskSora-$version-windows-x64-portable.zip"
     $setup = Join-Path $out "DiskSora-$version-x64-setup.exe"
-    & $compiler /V2 /INPUTCHARSET UTF8 "/DAPP_VERSION=$version" "/DAPP_VERSION_NUMERIC=$($version.Split('-')[0])" "/DPAYLOAD=$payload" "/DSETUP_PATH=$setup" "packaging\windows\disksora.nsi"
-    if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+    & "$PSScriptRoot/../packaging/windows/build-setup.ps1" -Compiler $compiler -Payload $payload -Setup $setup -Version $version
+    if ($TestSetup) {
+        $qa = Join-Path $stage "setup-tests"
+        [void][IO.Directory]::CreateDirectory($qa)
+        $testExe = Join-Path $qa "SetupTests.exe"
+        & "$PSScriptRoot/../packaging/windows/build-setup.ps1" -Compiler $compiler -Payload $payload -Setup $testExe -Version $version -TestMode
+        foreach ($language in 'zh-CN','en-US') {
+            $dir = Join-Path $qa $language
+            [void][IO.Directory]::CreateDirectory($dir)
+            Copy-Item -LiteralPath $testExe -Destination $dir
+            $test = Start-Process -FilePath "$dir\SetupTests.exe" -ArgumentList $language -WindowStyle Hidden -PassThru -Wait
+            if ($test.ExitCode -ne 0) { throw "Setup test failed. See $dir\failure.log" }
+            Write-Output "Setup tests passed for $language. Screenshots in $dir"
+        }
+    }
     # Only the ZIP receives the marker. Installed builds keep per-user settings.
     [IO.File]::WriteAllText("$payload\DiskSora.portable", "DiskSora $version", [Text.UTF8Encoding]::new($false))
     Compress-Archive -Path "$payload\*" -DestinationPath $zip -Force

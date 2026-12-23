@@ -65,6 +65,7 @@ impl Desktop {
                 d.rows_changed()
             }
             self.group_selected = false;
+            d.pick(id, false, false);
             self.selected = Some(id);
             if let Some(i) = d.rows.iter().position(|r| r.0 == id) {
                 self.scroll.scroll_to_item(i, ScrollStrategy::Center);

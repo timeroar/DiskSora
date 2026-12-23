@@ -5,6 +5,19 @@ use std::borrow::Cow;
 pub struct Icons;
 impl AssetSource for Icons {
     fn load(&self, path: &str) -> anyhow::Result<Option<Cow<'static, [u8]>>> {
+        match path {
+            "brand/disksora.png" => {
+                return Ok(Some(Cow::Borrowed(include_bytes!(
+                    "../../winres/disksora.png"
+                ))));
+            }
+            "brand/disksora-dark.png" => {
+                return Ok(Some(Cow::Borrowed(include_bytes!(
+                    "../../winres/disksora-dark.png"
+                ))));
+            }
+            _ => {}
+        }
         let Some(key) = path.strip_prefix("menu/") else {
             return assets::Assets.load(path);
         };

@@ -1,0 +1,178 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiskSora" Width="680" Height="478" WindowStyle="None"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" AllowsTransparency="True"
+        Background="Transparent" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
+        Foreground="#123447" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Teal" Color="#007C77"/>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#154153"/>
+      <Setter Property="Padding" Value="12,4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Body" CornerRadius="8" Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#16008B86"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value=".7"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value=".46"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#00ADA2"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Height" Value="46"/>
+      <Setter Property="MinWidth" Value="166"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Fill" CornerRadius="10" Padding="20,0" BorderThickness="2" BorderBrush="Transparent">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                  <GradientStop Color="#009388" Offset="0"/>
+                  <GradientStop Color="#006D72" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fill" Property="Background" Value="#006B67"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fill" Property="BorderBrush" Value="#4CE0CD"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Fill" Property="Opacity" Value=".8"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Fill" Property="Background" Value="#97AEAF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#294B5B"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border Name="Box" Height="18" Width="18" CornerRadius="5" BorderThickness="1" BorderBrush="#8EA9B4">
+                <Path Name="Tick" Visibility="Hidden" Data="M3,8 L7,12 14,5" Stroke="White" StrokeLineJoin="Round" StrokeThickness="2"/>
+              </Border>
+              <ContentPresenter VerticalAlignment="Center" Margin="9,0,0,0"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource Teal}"/>
+                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Teal}"/>
+                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#35CEB4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Viewbox Stretch="Uniform">
+    <Grid Width="680" Height="478">
+      <Border CornerRadius="18" Background="White" BorderBrush="#CADBDE" BorderThickness="1"/>
+      <Border Name="Lake" CornerRadius="18,18,0,0" Height="281" VerticalAlignment="Top" Margin="1">
+        <Border.OpacityMask>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Offset=".81" Color="Black"/><GradientStop Offset="1" Color="Transparent"/>
+          </LinearGradientBrush>
+        </Border.OpacityMask>
+      </Border>
+      <Grid Name="Header" Height="240" VerticalAlignment="Top" Background="Transparent">
+        <TextBlock Name="Version" Margin="24,17" VerticalAlignment="Top" Foreground="#426577" FontSize="12"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,11,0">
+          <Button Name="Minimize" Width="36" Height="32" Padding="0"><Path Data="M0,5 H12" Stroke="#274454" StrokeThickness="1.4"/></Button>
+          <Button Name="Dismiss" Width="36" Height="32" Padding="0"><Path Data="M0,0 L11,11 M0,11 L11,0" Stroke="#274454" StrokeThickness="1.4"/></Button>
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,65,0,0">
+          <Image Name="Wordmark" Width="280" Height="64" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="DiskSora"/>
+          <TextBlock Name="Tagline" FontSize="15" Foreground="#214957" Margin="0,15,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+      <Grid Name="Options" Margin="40,279,40,32">
+        <TextBlock Name="Location" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Top"/>
+        <TextBlock Name="Space" VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="#5A7381" FontSize="13" Margin="0,2,0,0"/>
+        <Border Height="46" Margin="0,33,0,0" VerticalAlignment="Top" CornerRadius="9" Background="#F7FAFB">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="BorderBrush" Value="#CBDCE0"/><Setter Property="BorderThickness" Value="1"/>
+              <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="#00857D"/></Trigger></Style.Triggers>
+            </Style>
+          </Border.Style>
+          <DockPanel Margin="14,3,4,3">
+            <Path Data="M1,3 H8 L11,6 H20 V18 H1Z" Stroke="#46717C" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" Name="Browse" Foreground="{StaticResource Teal}" FontWeight="SemiBold"/>
+            <TextBox Name="Folder" Margin="10,0" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="210"/>
+          </DockPanel>
+        </Border>
+        <DockPanel VerticalAlignment="Bottom">
+          <Button Name="Install" Style="{StaticResource Primary}" DockPanel.Dock="Right" IsDefault="True" IsEnabled="{Binding IsChecked,ElementName=Consent}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Name="InstallText"/>
+              <Path Data="M1,7 H16 M10,1 L16,7 10,13" Margin="16,0,0,0" Stroke="White" StrokeThickness="1.7" StrokeLineJoin="Round" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal">
+            <CheckBox Name="Consent" IsChecked="True"/>
+            <Button Name="Terms" Foreground="{StaticResource Teal}" Padding="3,5"/>
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+      <StackPanel Name="Busy" Visibility="Collapsed" Margin="56,293,56,0">
+        <TextBlock Name="Installing" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+        <TextBlock Name="Stage" Margin="0,12,0,26" Foreground="#50717C" HorizontalAlignment="Center"/>
+        <Border Height="8" CornerRadius="4" Background="#E1F2F1">
+          <Border Name="Wave" CornerRadius="4">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#B8E8E2"/><GradientStop Offset=".5" Color="#008681"/><GradientStop Offset="1" Color="#B8E8E2"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+        </Border>
+        <TextBlock Name="Destination" Foreground="#627C88" FontSize="12" Margin="0,18,0,0" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+      <StackPanel Name="Done" Visibility="Collapsed" Margin="30,274,30,0" HorizontalAlignment="Center">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Border CornerRadius="16" Width="31" Height="31" Background="#D5F6EF">
+            <Path Data="M7,16 L13,22 24,10" Stroke="#008579" StrokeThickness="2.5" StrokeLineJoin="Round"/>
+          </Border>
+          <TextBlock Name="Success" Margin="10,0,0,0" FontSize="24" FontWeight="SemiBold"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,52">
+          <CheckBox Name="Run" IsChecked="True" Margin="0,0,28,0"/>
+          <CheckBox Name="Shortcut" IsChecked="True"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button Name="Reveal" BorderBrush="#CBDCE0" MinWidth="156" Margin="0,0,14,0"/>
+          <Button Name="Finish" Style="{StaticResource Primary}"/>
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Name="Error" Margin="40,362,40,0" MaxHeight="36" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" Foreground="#AF3038" TextWrapping="Wrap" FontSize="13"/>
+      <Border Name="Reader" Background="#FBFDFE" CornerRadius="17" Margin="1" Padding="36,28" Visibility="Collapsed">
+        <DockPanel>
+          <TextBlock Name="Title" DockPanel.Dock="Top" FontSize="22" FontWeight="SemiBold"/>
+          <Button Name="Back" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Style="{StaticResource Primary}"/>
+          <TextBox Name="License" IsReadOnly="True" FontSize="14" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent" Margin="0,18"/>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Viewbox>
+</Window>

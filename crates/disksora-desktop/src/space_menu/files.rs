@@ -153,10 +153,30 @@ pub(super) fn archive(path: &Path) -> Result<PathBuf> {
     Ok(dst)
 }
 
-pub(super) fn delete(path: &Path, permanent: bool) -> Result<()> {
-    check(path)?;
+pub(super) fn delete(
+    items: &[(PathBuf, Target)],
+    permanent: bool,
+) -> Result<disksora_engine::actions::ActionReport> {
+    let mut paths: Vec<PathBuf> = Vec::new();
+    for (path, target) in items {
+        let meta = check(path)?;
+        ensure!(
+            matches!(target, Target::Directory | Target::File)
+                && meta.is_dir() == (*target == Target::Directory),
+            "{}",
+            t("menu.changed")
+        );
+        paths.push(path.clone());
+    }
+    paths.sort();
+    let mut roots: Vec<PathBuf> = Vec::new();
+    for path in paths {
+        if !roots.last().is_some_and(|parent| path.starts_with(parent)) {
+            roots.push(path);
+        }
+    }
     let plan = CleanPlan {
-        paths: vec![path.to_owned()],
+        paths: roots,
         destination: if permanent {
             CleanDestination::PermanentDelete
         } else {
@@ -167,12 +187,7 @@ pub(super) fn delete(path: &Path, permanent: bool) -> Result<()> {
         preserve_structure: false,
         structure_base: None,
     };
-    let report = execute_clean(&plan)?;
-    if let Some((_, why)) = report.failed.first() {
-        anyhow::bail!("{}", why);
-    }
-    ensure!(report.ok.as_slice() == [path], "{}", i18n::t("menu.failed"));
-    Ok(())
+    execute_clean(&plan)
 }
 
 #[derive(Default, Debug, serde::Deserialize, serde::Serialize)]
@@ -315,7 +330,7 @@ mod tests {
             assert!(archive(&dir).is_err());
             assert_eq!(fs::read_dir(temp.path()).unwrap().count(), 1);
             assert!(relocate(blocked, "new", false).is_err());
-            assert!(delete(blocked, true).is_err());
+            assert!(delete(&[(blocked.to_path_buf(), Target::File)], true).is_err());
             assert!(send_copy(blocked, temp.path()).is_err());
             simulate_online(blocked, false);
         }
@@ -325,6 +340,39 @@ mod tests {
         assert_eq!(fs::read(dst).unwrap(), b"stub");
     }
 
+    #[test]
+    fn permanent_batch_checks_types_before_deleting_and_skips_nested_paths() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("folder");
+        fs::create_dir(&folder).unwrap();
+        let file = folder.join("file");
+        let other = tmp.path().join("other");
+        for path in [&file, &other] {
+            fs::write(path, b"test").unwrap();
+        }
+        assert!(
+            delete(
+                &[
+                    (file.clone(), Target::File),
+                    (other.clone(), Target::Directory)
+                ],
+                true
+            )
+            .is_err()
+        );
+        assert!(file.exists() && other.exists());
+        let report = delete(
+            &[
+                (file.clone(), Target::File),
+                (other.clone(), Target::File),
+                (folder.clone(), Target::Directory),
+            ],
+            true,
+        )
+        .unwrap();
+        assert_eq!(report.ok.len(), 2);
+        assert!(report.failed.is_empty() && !folder.exists() && !other.exists());
+    }
     #[test]
     fn persistent_lists_are_independent_and_follow_parent_moves() {
         let dir = tempfile::tempdir().unwrap();
