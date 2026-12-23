@@ -1,0 +1,18 @@
+<h1>DiskSora vs WizTree vs WinDirStat for Windows</h1>
+<p>All three tools can locate large files and find duplicates. Consider DiskSora for folder analysis, keeping originals and reviewing uninstall leftovers in one place. Look at WizTree for CSV inventories and NTFS hard link accounting. Consider WinDirStat for file-type treemaps or storage on MTP devices.</p>
+<h2>Compare by task</h2>
+<div class="matrix" role="region" aria-label="Windows disk analyzer comparison" tabindex="0">
+<table>
+<thead><tr><th scope="col">Task</th><th scope="col">DiskSora</th><th scope="col">WizTree</th><th scope="col">WinDirStat</th></tr></thead>
+<tbody>
+<tr><th scope="row">Map space</th><td data-tool="DiskSora">Folder tree, treemap and sunburst showing logical sizes</td><td data-tool="WizTree">Treemap and direct MFT reads for NTFS volumes</td><td data-tool="WinDirStat">Treemap sized by file size and colored by type, plus a sunburst view</td></tr>
+<tr><th scope="row">Find duplicates</th><td data-tool="DiskSora">Hash matching by default, with reference paths to keep originals</td><td data-tool="WizTree">Duplicate search and CSV export of file details</td><td data-tool="WinDirStat">Optional duplicate scanning with sparse hashing for probable matches</td></tr>
+<tr><th scope="row">Other uses</th><td data-tool="DiskSora">Find an uninstaller from a shortcut and quarantine selected leftovers</td><td data-tool="WizTree">Account for hard links without counting a file twice</td><td data-tool="WinDirStat">Scan multiple folders, network shares and MTP devices</td></tr>
+<tr><th scope="row">License</th><td data-tool="DiskSora">MIT for original code. Third-party components retain their licenses.</td><td data-tool="WizTree">Free for personal use. Commercial use requires a paid license.</td><td data-tool="WinDirStat">Open source, GPL v3 or later</td></tr>
+</tbody></table>
+</div>
+<h2>Why can the same drive show different totals?</h2>
+<p>Check scan scope, administrator access and exclusions first. Then compare the column headings. Logical size measures file length, while allocated size measures storage assigned by the file system. Multiple paths can also refer to one file through hard links. Compare equivalent measures before estimating how much space you can recover.</p>
+<h2>How can I compare scan times on my PC?</h2>
+<p>Choose the same local folder, use the same permissions and turn off extra duplicate checks. Record the first and second scan times, file counts and unreadable folders. Run duplicate detection separately to keep hashing time out of the disk usage comparison.</p>
+<aside>The DiskSora project maintains this comparison using the official sources below. The table highlights selected workflows. A feature omitted here may still be supported. We did not run a speed benchmark.</aside>

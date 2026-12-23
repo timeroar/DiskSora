@@ -29,6 +29,7 @@
     <nav id="nav">
       <a href="#features" data-en="Features">功能介绍</a>
       <a href="#download" data-en="Download">下载</a>
+      <a href="#guides" data-en="Guides">教程与对比</a>
       <a href="#faq" data-en="FAQ">常见问题</a>
       <a href="https://github.com/timeroar/DiskSora/releases"><span data-en="Changelog">更新日志</span><svg class="small"><use href="#arrow"/></svg></a>
     </nav>
@@ -100,7 +101,7 @@
         <div class="packages">
           <article id="installer" data-sha="b5d6b37778a5c7093af8f0619b02066e7096f7e617d6af7aa9bb1cff49540e21">
             <h3><svg><use href="#windows"/></svg><span data-en="Installer">安装版</span></h3>
-            <p data-en="Choose an installation folder and launch DiskSora from the Start menu. Settings are saved in your Windows profile.">在向导中选择安装目录，安装后从开始菜单打开 DiskSora。设置保存在你的 Windows 用户目录中。</p>
+            <p data-en="Choose an installation folder and launch DiskSora from the Start menu. Settings are saved in your Windows profile.">在首屏选择安装目录，安装后从开始菜单打开 DiskSora。设置保存在你的 Windows 用户目录中。</p>
             <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.4/DiskSora-0.1.4-x64-setup.exe"><svg><use href="#down"/></svg><span data-en="Download EXE">下载 EXE</span> · 14.3 MiB</a>
           </article>
           <article id="portable" data-sha="f5c86991ec8c47ed9ec7a4b63ef53958898154564f4b1083f1d132c76dc8792e">
@@ -111,6 +112,11 @@
         </div>
         <p class="notice"><span data-en="Both editions request administrator access. The installer is unsigned. Verify your file against">两种版本均会请求管理员权限，安装包尚未签名。下载后请核对</span> <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.4/SHA256SUMS">SHA256SUMS <svg class="small"><use href="#arrow"/></svg></a></p>
       </div>
+    </section>
+
+    <section id="guides" class="content">
+      <h2 data-en="Guides and comparisons">使用教程与软件对比</h2>
+      {{guides}}
     </section>
 
     <section id="faq" class="content">
@@ -125,7 +131,7 @@
       </details>
       <details>
         <summary data-en="How do I update DiskSora?">如何更新 DiskSora？</summary>
-        <p data-en="Close other instances. Go to Settings → General → About and updates and check for DiskSora updates. After you confirm, DiskSora downloads and verifies the right package. The installer opens a wizard. The portable edition replaces the executable and restarts.">关闭其他实例，在「设置 → 基础设置 → 关于与更新」中点击「检查 DiskSora 更新」。确认后，程序会下载并校验对应的发行包。安装版打开升级向导，便携版替换主程序并重启。</p>
+        <p data-en="Close other instances. Go to Settings → General → About and updates and check for DiskSora updates. After you confirm, DiskSora downloads and verifies the right package. The installer opens with your existing folder selected. The portable edition replaces the executable and restarts.">关闭其他实例，在「设置 → 基础设置 → 关于与更新」中点击「检查 DiskSora 更新」。确认后，程序会下载并校验对应的发行包。安装版打开安装界面并默认选中原目录，便携版替换主程序并重启。</p>
       </details>
       <details>
         <summary data-en="Can I scan offline?">可以离线扫描吗？</summary>

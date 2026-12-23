@@ -1,0 +1,13 @@
+<h1>How to inspect leftovers when a Windows uninstaller is missing</h1>
+<p>Right-click the application’s desktop shortcut and choose Uninstall with DiskSora. DiskSora checks registered uninstallers and the program folder. If no usable uninstaller is found, choose Scan leftovers to review related items before deciding whether to quarantine anything.</p>
+<h2>What if the shortcut menu entry is missing?</h2>
+<p>Open Settings → Software management → Explorer context menu and select <strong>Enable menu…</strong>. This requires administrator rights and affects all users of this PC. After confirming, right-click the application shortcut again.</p>
+<h2>Choose the next step from the search result</h2>
+<ol>
+<li><strong>Registered application.</strong> Check the app name, publisher and installation path. Back up settings and project files you need before confirming an uninstall.</li>
+<li><strong>Possible local uninstaller.</strong> Choose Open folder. For example, a shortcut to <code>NASM\nasm.exe</code> may have an <code>Uninstall.exe</code> beside it. The filename alone cannot establish trust. Check the path and publisher, and cancel if uncertain.</li>
+<li><strong>No usable uninstaller.</strong> Choose Scan leftovers. Review the related files, shortcuts and registry entries. Check that their paths point to the same application. Leave shared folders and uncertain matches unselected.</li>
+</ol>
+<h2>How do I undo a quarantine action?</h2>
+<p>After quarantine, check that related applications and files still open. To undo a move, open Quarantine under Uninstaller, verify the original path and restore the relevant item. Removing a shortcut leaves the application in place. Quarantining leftovers may also leave parts of the application installed.</p>
+<aside><strong>Restore has limits.</strong> Quarantine can restore only the items DiskSora moved there. It cannot recover files deleted by a third-party uninstaller.</aside>

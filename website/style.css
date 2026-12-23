@@ -173,9 +173,9 @@ code { display: block; font-weight: 400; color: var(--ink); margin-top: 5px; ove
   .hero { padding-top: 27px }
   html:lang(zh-CN) .lead span { display: block }
   h1 { font-size: clamp(32px, 9.45vw, 52px); margin: 21px auto 14px }
-  :lang(en) h1 { font-size: clamp(40px, 10vw, 52px) }
+  :lang(en) .hero h1 { font-size: clamp(40px, 10vw, 52px) }
   :lang(en) h1 em { display: block }
-  html:lang(en) body::before { height: 775px }
+  html:lang(en) body:not(.guide)::before { height: 775px }
   .lead { font-size: 15px; max-width: 88%; line-height: 1.75 }
   .actions { gap: 10px; margin-top: 25px }
   .button { padding: 0 16px; min-height: 48px; font-size: 15px; gap: 8px; border-radius: 10px }
@@ -205,4 +205,55 @@ code { display: block; font-weight: 400; color: var(--ink); margin-top: 5px; ove
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   * { transition: none !important }
+}
+
+/* Static guides */
+#guides { padding-bottom: 0; max-width: 840px }
+.reading-list { margin-top: 28px; border-top: 1px solid var(--line) }
+.reading-list a {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding-block: 20px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 600; line-height: 1.55;
+}
+.reading-list svg { color: var(--teal); flex: none; width: 18px; height: 18px }
+.guide::before { height: 330px; background: linear-gradient(#e2f6f8, #fff) }
+.reader { width: min(840px, 88%); margin: 36px auto 80px; line-height: 1.85; overflow-wrap: anywhere }
+.crumb, .byline, .sources { font-size: 14px; color: var(--muted) }
+.crumb a, .sources a { color: var(--teal) }
+.crumb a:hover, .sources a:hover { text-decoration: underline }
+.reader article { display: block; background: none; border: none; box-shadow: none; padding: 0; margin: 42px auto }
+.reader h1 { margin: 10px 0 24px; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.03em; text-wrap: balance }
+.reader h2 { margin-top: 42px; font-size: clamp(23px, 2.6vw, 29px); text-align: left; line-height: 1.4 }
+.reader article p, .reader li { color: #2c4858; font-size: 17px }
+.reader h1 + p { font-size: 19px; color: var(--ink) }
+.reader img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line) }
+.reader ol { padding-left: 1.6em }
+.reader li { padding-left: 6px; margin-block: 16px }
+.reader li::marker { color: var(--teal); font-weight: 700 }
+.reader code { display: inline; background: #edf4f6; border-radius: 4px; padding: 2px 5px; font-size: .95em }
+.reader aside { margin-block: 30px; background: var(--soft); border-left: 3px solid var(--teal); padding: 18px 22px }
+.sources { border-top: 1px solid var(--line); padding-top: 20px }
+.sources strong { display: block; margin-bottom: 5px }
+.sources a { display: inline }
+.reader .button { margin-top: 34px }
+.matrix { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 14px }
+.matrix table { width: 100%; border-collapse: collapse; table-layout: fixed; line-height: 1.6 }
+.matrix th, .matrix td { padding: 15px; text-align: left; vertical-align: top }
+.matrix thead { background: var(--soft); color: #02695f }
+.matrix tbody tr { border-top: 1px solid var(--line) }
+.matrix th:first-child { width: 17% }
+@media (min-width: 801px) and (max-width: 1100px) {
+  header.wrap { width: 94%; display: flex; justify-content: space-between }
+  header .brand img { width: 138px; height: auto }
+  nav { gap: 15px }
+}
+@media (max-width: 720px) {
+  .reader { margin: 18px auto 52px }
+  .reader article { margin: 28px auto }
+  .reader h1 + p, .reading-list a { font-size: 17px }
+  .reader article p, .reader li { font-size: 16px }
+  .matrix table, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: block; width: auto }
+  .matrix thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .matrix th:first-child { width: auto; background: var(--soft); padding: 10px 14px }
+  .matrix td { padding: 10px 14px }
+  .matrix td::before { content: attr(data-tool); font-weight: 600; display: block; color: var(--teal) }
 }

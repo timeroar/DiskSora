@@ -63,7 +63,7 @@ for (const option of modes) {
   });
 }
 
-find('#preview').addEventListener('click', () => {
+find('#preview')?.addEventListener('click', () => {
   const image = viewer.querySelector('img');
   image.src = screenImage.src;
   image.alt = screenImage.alt;
@@ -94,7 +94,7 @@ for (const link of document.querySelectorAll('[data-package]')) {
   });
 }
 
-for (const dialog of [viewer, packageDialog]) {
+for (const dialog of [viewer, packageDialog].filter(Boolean)) {
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();

@@ -1,0 +1,18 @@
+<h1>DiskSora、WizTree 和 WinDirStat 怎么选？</h1>
+<p>在 Windows 上，三款工具都能定位大文件和查找重复文件。希望把空间分析、原件保护和卸载残留检查放在一起，可以试 DiskSora。需要导出文件清单或处理 NTFS 硬链接，可以重点看 WizTree。希望按文件类型查看矩形树图或扫描手机存储，可以了解 WinDirStat。</p>
+<h2>按使用场景对比</h2>
+<div class="matrix" role="region" aria-label="三款 Windows 磁盘工具对比" tabindex="0">
+<table>
+<thead><tr><th scope="col">关注点</th><th scope="col">DiskSora</th><th scope="col">WizTree</th><th scope="col">WinDirStat</th></tr></thead>
+<tbody>
+<tr><th scope="row">空间分析</th><td data-tool="DiskSora">目录树、矩形树图和旭日图，按逻辑大小查看层级</td><td data-tool="WizTree">矩形树图，扫描 NTFS 卷时直接读取 MFT</td><td data-tool="WinDirStat">矩形面积表示大小，颜色区分文件类型，另有旭日图</td></tr>
+<tr><th scope="row">查重方式</th><td data-tool="DiskSora">默认按哈希匹配，可设置参考路径保留原件</td><td data-tool="WizTree">可查找重复文件，并导出文件明细到 CSV</td><td data-tool="WinDirStat">扫描时按需开启查重，可用稀疏哈希筛选疑似重复项</td></tr>
+<tr><th scope="row">值得关注</th><td data-tool="DiskSora">从桌面快捷方式查找卸载器，核对并隔离残留</td><td data-tool="WizTree">识别硬链接，避免重复计算同一文件</td><td data-tool="WinDirStat">支持多目录、网络共享和 MTP 设备</td></tr>
+<tr><th scope="row">授权</th><td data-tool="DiskSora">自有代码采用 MIT，第三方组件保留各自许可</td><td data-tool="WizTree">个人使用免费，商业使用需要购买许可</td><td data-tool="WinDirStat">开源，GPL v3 或更高版本</td></tr>
+</tbody></table>
+</div>
+<h2>为什么同一个盘，扫描结果会不一样？</h2>
+<p>先核对扫描范围、管理员权限和排除规则，再看列名。逻辑大小描述文件内容的长度，分配大小描述文件系统分给它的空间。几个路径还可能通过硬链接指向同一个文件。比较之前先统一统计口径，尤其不要把目录合计直接当成可释放空间。</p>
+<h2>如何自己比较扫描速度？</h2>
+<p>在同一台电脑上选同一个本地目录，使用相同权限，关闭额外查重。记录第一次扫描与再次扫描的耗时、文件数和无法读取的目录。把查重作为单独的一轮，避免把哈希计算时间算进空间分析。</p>
+<aside>本页由 DiskSora 项目维护，依据下方官方资料整理。表格只列出部分使用场景，未列出的功能也可能受支持。本文没有进行速度实测。</aside>

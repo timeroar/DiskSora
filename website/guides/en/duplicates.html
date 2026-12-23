@@ -1,0 +1,13 @@
+<h1>How to find duplicate files and keep the originals</h1>
+<p>In DiskSora’s Duplicate files tool, include both folders in the scan, set the originals folder as the reference and keep hash matching enabled. Review the full paths in each group and select only the copies you can discard.</p>
+<h2>Keep a photo library and clean up a camera import</h2>
+<p>Suppose <code>D:\Photos</code> holds your organized library and <code>D:\Import</code> holds a new phone import. Back up important photos first. Try a small batch to check that the selection works as expected.</p>
+<ol>
+<li><strong>Set the scope.</strong> Open Duplicate files → Filters. Add both folders to Scan location, separating typed paths with a semicolon. Put <code>D:\Photos</code> in Reference. Include subfolders and apply the settings.</li>
+<li><strong>Check the comparison mode.</strong> Use hash matching and click Start scan. DiskSora groups files by size, checks partial hashes and then hashes the full contents. Copies can match even if their names differ.</li>
+<li><strong>Review each group.</strong> For example, <code>Beach.jpg</code> in the library and <code>IMG_0421.jpg</code> in the import may appear together. Check that the library file opens and remains unselected. Select only the import copy.</li>
+<li><strong>Keep a way back.</strong> Click Clean…, verify the count and paths, and use the default Recycle Bin. Check your library and any projects that link to these files before emptying the bin.</li>
+</ol>
+<aside><strong>Reference or exclusion?</strong> A reference folder participates in matching and its files are kept by default. An excluded folder is skipped. Excluding your library can hide the very originals you want to compare.</aside>
+<h2>Why did the scan miss photos that look identical?</h2>
+<p>Cropping, resizing, recompression or a change in metadata can alter the file contents. Use Similar images for these cases and compare the quality and composition yourself. A matching name or size alone cannot establish that two files are identical.</p>
