@@ -262,27 +262,84 @@ impl Session {
         cancel: &AtomicBool,
         notify: &dyn Fn(Progress),
     ) -> io::Result<Option<View>> {
+        use disksora_uninstall::scan::{self, ShortcutStage};
         let path = Path::new(&req.launch_path);
+        let progress = |stage| {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(io::Error::new(
+                    io::ErrorKind::Interrupted,
+                    t("shortcut.cancelled"),
+                ));
+            }
+            notify(Progress::Shortcut {
+                stage,
+                path: req.launch_path.clone(),
+            });
+            Ok(())
+        };
+        progress(ShortcutStage::Resolve)?;
         if !path.is_file() {
             return Err(io::Error::other(t("shortcut.missing")));
         }
-        let inv = inventory::list_full();
+        let exe = scan::shortcut_exe(path);
+        progress(ShortcutStage::Inventory)?;
+        let mut inv = inventory::list();
         inv.require_complete()?;
-        let app =
-            disksora_uninstall::scan::owner_of_shortcut(path, &inv.apps, &Roots::from_system())
-                .ok_or_else(|| io::Error::other(t("shortcut.unknown")))?;
+        progress(ShortcutStage::Components)?;
+        inventory::complete(&mut inv.apps);
+        progress(ShortcutStage::Match)?;
+        let app = scan::owner_of_shortcut(path, &inv.apps, &Roots::from_system()).cloned();
+        if cancel.load(Ordering::Relaxed) {
+            return Ok(None);
+        }
+        let Some(app) = app else {
+            let exe = exe.ok_or_else(|| io::Error::other(t("shortcut.unknown")))?;
+            let origin = Origin::Shortcut {
+                link: path.to_owned(),
+                exe,
+            };
+            let review = origin.review_inventory(inv, &progress)?;
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(None);
+            }
+            self.review = Some(review);
+            return self.load(review_page(), false).map(Some);
+        };
+        let missing = disksora_uninstall::cmdline::exe_of(&app.uninstall_string)
+            .map(Path::new)
+            .is_some_and(|path| path.is_absolute() && !path.is_file());
+        if app.broken
+            || ((missing || app.uninstall_string.trim().is_empty())
+                && !app.id.starts_with("APPX:")
+                && !app.id.starts_with("STEAM:"))
+        {
+            progress(ShortcutStage::Files)?;
+            let review = Origin::Programs {
+                apps: vec![app],
+                force: true,
+            }
+            .review_inventory(inv, &progress)?;
+            if cancel.load(Ordering::Relaxed) {
+                return Ok(None);
+            }
+            self.review = Some(review);
+            return self.load(review_page(), false).map(Some);
+        }
         let target = ["apps", "system", "hidden", "store", "packages"]
             .into_iter()
             .filter_map(page)
             .find(|p| p.category == Some(app.category))
             .unwrap();
-        let mut view = self.load(target, false)?;
+        let mut view = self.load_with_inventory(target, false, Some(inv))?;
         let index = self
             .apps
             .iter()
-            .position(|a| review::same_program(app, a))
+            .position(|a| review::same_program(&app, a))
             .ok_or_else(|| io::Error::other(t("changed")))?;
         view.rows[index].suggested = true;
+        if cancel.load(Ordering::Relaxed) {
+            return Ok(Some(view));
+        }
         req.page = target;
         req.indices = vec![index];
         req.quiet = false;
@@ -767,7 +824,10 @@ impl Session {
             return Ok(Some(view));
         }
         if command == "shortcut" {
-            return self.shortcut(req, cancel, notify);
+            return match self.shortcut(req, cancel, notify) {
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => Ok(None),
+                result => result,
+            };
         }
         if matches!(command, "load" | "refresh") {
             let refresh = command == "refresh";

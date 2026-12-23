@@ -37,6 +37,7 @@ pub struct Session {
 }
 
 pub struct View {
+    pub shortcut_review: bool,
     pub page: Page,
     pub rows: Vec<Entry>,
     pub status: String,

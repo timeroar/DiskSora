@@ -35,6 +35,9 @@ impl Evidence {
         match self {
             Self::InstallLocation => "reason.InstallLocation",
             Self::UninstallerFolder => "reason.UninstallerFolder",
+            Self::ShortcutTarget => "reason.ShortcutTarget",
+            Self::MatchingUninstaller => "reason.MatchingUninstaller",
+            Self::ExactCommand => "reason.ExactCommand",
             Self::Shortcut => "reason.Shortcut",
             Self::NameMatch => "reason.NameMatch",
             Self::PublisherAndName => "reason.PublisherAndName",

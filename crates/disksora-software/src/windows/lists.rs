@@ -224,6 +224,15 @@ impl Session {
     }
 
     pub(super) fn load(&mut self, page: Page, refresh: bool) -> io::Result<View> {
+        self.load_with_inventory(page, refresh, None)
+    }
+
+    pub(super) fn load_with_inventory(
+        &mut self,
+        page: Page,
+        refresh: bool,
+        inventory: Option<inventory::Inventory>,
+    ) -> io::Result<View> {
         let mut status = t("local");
         let mut empty = page.label("empty");
         let mut days = None;
@@ -264,6 +273,7 @@ impl Session {
                 if let Some(review) = &self.review {
                     let kind = t(match &review.origin {
                         Origin::Independent => "review.independent",
+                        Origin::Shortcut { .. } => "shortcut.review",
                         Origin::Programs { force: true, .. } => "review.force",
                         Origin::Programs { .. } => "review.after",
                         Origin::Recording(_) => "review.trace",
@@ -315,7 +325,7 @@ impl Session {
                 if refresh {
                     inventory::warm_up();
                 }
-                let mut inv = inventory::list_full();
+                let mut inv = inventory.unwrap_or_else(inventory::list_full);
                 let today = Local::now().date_naive();
                 let cutoff = (today - Days::new(6)).to_string();
                 let today = today.to_string();
@@ -337,6 +347,11 @@ impl Session {
             _ => return Err(io::Error::other(t("unsupported"))),
         };
         Ok(View {
+            shortcut_review: page.id == "leftovers"
+                && self
+                    .review
+                    .as_ref()
+                    .is_some_and(|review| matches!(review.origin, Origin::Shortcut { .. })),
             page,
             rows: self.rows(page, days.unwrap_or_default()),
             custom_name,

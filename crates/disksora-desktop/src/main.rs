@@ -10,6 +10,8 @@ mod operations;
 mod preferences;
 mod results;
 mod scan;
+#[cfg(windows)]
+mod shortcut_ipc;
 mod software;
 mod space_menu;
 #[cfg(windows)]
@@ -267,6 +269,9 @@ impl Desktop {
         }
     }
     fn navigate(&mut self, page: Page, cx: &mut Context<Self>) {
+        self.switch_page(page, cx, true);
+    }
+    fn switch_page(&mut self, page: Page, cx: &mut Context<Self>, load: bool) {
         #[cfg(windows)]
         if (self.page == Page::Software || page == Page::Software) && self.busy {
             return;
@@ -294,7 +299,7 @@ impl Desktop {
         self.page = page;
         self.filter();
         #[cfg(windows)]
-        if page == Page::Software {
+        if load && page == Page::Software {
             self.enter_software(cx);
         }
         cx.notify();
@@ -688,6 +693,15 @@ fn check_broken_stop(path: PathBuf) {
 fn main() {
     #[cfg(windows)]
     space_shell::run_if_host();
+    #[cfg(windows)]
+    let shortcuts = if flag("--broken-worker") {
+        None
+    } else {
+        match shortcut_ipc::listen_or_forward() {
+            Ok(rx) => rx,
+            Err(()) => return,
+        }
+    };
     let portable = updater::portable()
         .then(|| std::env::current_exe().ok()?.parent().map(PathBuf::from))
         .flatten();
@@ -754,7 +768,13 @@ fn main() {
                 ..Default::default()
             };
             gpui_kit::open_window(options, cx, move |window, cx| {
-                cx.new(|cx| Desktop::new(cfg, ffmpeg, theme, window, cx))
+                cx.new(|cx| {
+                    #[cfg(windows)]
+                    if let Some(rx) = shortcuts {
+                        Desktop::listen_shortcuts(rx, window, cx);
+                    }
+                    Desktop::new(cfg, ffmpeg, theme, window, cx)
+                })
             })
             .detach_and_log_err(cx);
             cx.activate(true);

@@ -431,3 +431,26 @@ fn update_queue_keeps_failures_and_stops_after_current() {
         matches!(&events[..],[Progress::Updating{done:0,total:3,..}, Progress::UpdateOutput(_),Progress::Updated(true), Progress::Updating{done:1,..}, Progress::UpdateOutput(_),Progress::Updated(false), Progress::Report(r)] if r.updates && r.verified.len()==1 && r.issues[0].contains("17") && r.skipped[0].contains("test3"))
     );
 }
+
+#[test]
+fn cancelling_a_shortcut_lookup_never_opens_a_dialog() {
+    let mut req = request("apps", "shortcut");
+    let file = tempfile::Builder::new().suffix(".lnk").tempfile().unwrap();
+    req.launch_path = file.path().display().to_string();
+    let cancel = AtomicBool::new(false);
+    let mut session = Session::default();
+    let result = session
+        .run_with_progress(req, &cancel, &|event| {
+            assert!(matches!(
+                event,
+                Progress::Shortcut {
+                    stage: disksora_uninstall::scan::ShortcutStage::Resolve,
+                    ..
+                }
+            ));
+            cancel.store(true, Ordering::Relaxed);
+        })
+        .unwrap();
+    assert!(cancel.load(Ordering::Relaxed));
+    assert!(result.is_none() && !session.has_review());
+}

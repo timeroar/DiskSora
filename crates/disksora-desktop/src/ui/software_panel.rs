@@ -394,7 +394,16 @@ impl Desktop {
                     },
                 ));
             }
-            "leftovers" if n > 0 => bar = bar.child(cmd("quarantine", "move")),
+            "leftovers" if n > 0 => {
+                bar = bar.child(cmd(
+                    "quarantine",
+                    if v.shortcut_review {
+                        "shortcut.remove"
+                    } else {
+                        "move"
+                    },
+                ))
+            }
             "quarantine" if selection => {
                 bar = bar
                     .child(grow())
@@ -1055,6 +1064,51 @@ impl Desktop {
         let mut body = col()
             .flex_1()
             .when(!p.associating(), |b| b.child(self.software_tabs(c, cx)));
+        if let Some(a) = &p.progress
+            && let Some(step) = a.lookup
+        {
+            let mut steps = col()
+                .px_4()
+                .py_3()
+                .gap_2()
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(tr("shortcut.title")),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(c.muted)
+                        .truncate()
+                        .child(a.item.clone()),
+                );
+            for (i, key) in crate::software::SHORTCUT_STEPS
+                .iter()
+                .enumerate()
+                .take(step + 1)
+            {
+                let current = i == step;
+                steps = steps.child(
+                    row()
+                        .gap_2()
+                        .when(current, |r| {
+                            r.child(
+                                component::spinner::Spinner::new()
+                                    .with_size(px(16.))
+                                    .color(c.accent),
+                            )
+                        })
+                        .when(!current, |r| r.child(icon("circle-check", c.accent)))
+                        .child(
+                            div()
+                                .text_color(if current { c.text } else { c.muted })
+                                .child(tr(key)),
+                        ),
+                );
+            }
+            return body.child(steps).into_any_element();
+        }
         if p.show_placeholders() {
             return body.child(self.software_placeholders(c)).into_any_element();
         }
@@ -1094,7 +1148,7 @@ impl Desktop {
             if !p.selection.visible.is_empty() && !matches!(p.id(), "associate" | "trace") {
                 tools = tools.child(action(
                     "select-all",
-                    tr(if p.id() == "leftovers" {
+                    tr(if p.id() == "leftovers" && !v.shortcut_review {
                         "suggestions"
                     } else {
                         "all"
@@ -1103,7 +1157,8 @@ impl Desktop {
                     |this, cx| {
                         let p = &mut this.apps;
                         if let Some(v) = &p.view {
-                            p.selection.select(&v.rows, v.page.id == "leftovers");
+                            p.selection
+                                .select(&v.rows, v.page.id == "leftovers" && !v.shortcut_review);
                         }
                         cx.notify();
                     },
@@ -1115,6 +1170,16 @@ impl Desktop {
                     cx.notify();
                 }));
             }
+        }
+        if v.shortcut_review {
+            body = body.child(
+                row()
+                    .px_3()
+                    .py_2()
+                    .bg(c.active)
+                    .child(icon("triangle-alert", c.accent))
+                    .child(div().text_size(px(13.)).child(tr("shortcut.review"))),
+            );
         }
         if !v.rows.is_empty() || v.page.program() {
             body = body.child(tools);

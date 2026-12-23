@@ -61,7 +61,19 @@ pub struct Panel {
     idle_key: Option<&'static str>,
 }
 
+pub const SHORTCUT_STEPS: [&str; 8] = [
+    "shortcut.resolve",
+    "shortcut.inventory",
+    "shortcut.components",
+    "shortcut.match",
+    "shortcut.files",
+    "shortcut.links",
+    "shortcut.data",
+    "shortcut.registry",
+];
+
 pub struct Activity {
+    pub lookup: Option<usize>,
     pub start: std::time::Instant,
     pub stage: &'static str,
     pub hint: &'static str,
@@ -79,6 +91,7 @@ pub struct Activity {
 impl Activity {
     pub(crate) fn new(cx: &mut Context<Desktop>) -> Self {
         Self {
+            lookup: None,
             start: std::time::Instant::now(),
             stage: "busy",
             hint: "busy",
@@ -338,6 +351,7 @@ impl Desktop {
             status: t("local"),
             empty: String::new(),
             days: None,
+            shortcut_review: false,
             custom_name: None,
         });
         self.apps.selection.marked.extend(0..count);
@@ -561,6 +575,14 @@ impl Desktop {
         }
         let activity = self.apps.progress.get_or_insert_with(|| Activity::new(cx));
         match event {
+            Progress::Shortcut { stage, path } => {
+                let step = stage as usize;
+                activity.lookup = Some(step);
+                activity.stage = SHORTCUT_STEPS[step];
+                activity.item = path;
+                activity.stop = Some("shortcut.stop");
+                activity.hint = "shortcut.hint";
+            }
             Progress::Updating { name, done, total } => {
                 activity.scroll.scroll_to_item(done, ScrollStrategy::Center);
                 activity.item = name;
@@ -605,6 +627,7 @@ impl Desktop {
                 };
             }
             Progress::Verifying | Progress::Scanning | Progress::Moving => {
+                activity.lookup = None;
                 activity.item.clear();
                 activity.position = None;
                 activity.stop = None;
@@ -620,6 +643,44 @@ impl Desktop {
             }
         }
         self.status = t(activity.stage);
+    }
+
+    pub(crate) fn listen_shortcuts(
+        rx: async_channel::Receiver<String>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        cx.spawn_in(window, async move |weak, cx| {
+            while let Ok(path) = rx.recv().await {
+                if weak
+                    .update_in(cx, |this, window, cx| {
+                        window.activate_window();
+                        if path.is_empty() {
+                            return;
+                        }
+                        if this.running()
+                            || this.apps.associating()
+                            || this.apps.prefs.is_some()
+                            || this.sheet.is_some()
+                            || this.prompt.is_some()
+                        {
+                            operations::info("DiskSora", &t("shortcut.busy"));
+                            return;
+                        }
+                        this.switch_page(Page::Software, cx, false);
+                        this.apps.view = None;
+                        this.apps.search = None;
+                        this.apps.report = None;
+                        this.apps.selection = Selection::default();
+                        this.start_software("apps", "shortcut", path, None, cx);
+                    })
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+        .detach();
     }
 
     pub fn software_launch(&mut self, cx: &mut Context<Self>) {
@@ -753,7 +814,7 @@ impl Desktop {
             quiet: panel.quiet,
             scan_after: !panel.skip_scan,
             manual: panel.manual,
-            main_index: panel.primary,
+            main_index: if loading { None } else { panel.primary },
             custom_name: if id == "associate" {
                 input(0)
             } else {
@@ -776,16 +837,19 @@ impl Desktop {
         let cancel = Arc::new(AtomicBool::new(false));
         let stop = match verb {
             "install" | "append" => Some("stop.trace"),
-            "uninstall" | "shortcut" => Some("stop.uninstall"),
+            "uninstall" => Some("stop.uninstall"),
+            "shortcut" => Some("shortcut.stop"),
             "upgrade" => Some("stop.update"),
             _ => None,
         };
+        let cancel_requested = cancel.clone();
         self.apps.cancel = stop.map(|key| (cancel.clone(), key));
         let old = std::mem::replace(
             &mut self.status,
             t(match (verb, target.id) {
                 ("install" | "append", _) => "progress.trace",
-                ("uninstall" | "shortcut", _) => "progress.uninstall",
+                ("uninstall", _) => "progress.uninstall",
+                ("shortcut", _) => "shortcut.resolve",
                 ("quarantine", _) => "progress.move",
                 ("force", _) => "progress.force",
                 ("refresh", "updates") => "progress.update",
@@ -838,6 +902,10 @@ impl Desktop {
                         match event {
                             Event::Progress(progress) => this.software_progress(progress, cx),
                             Event::Dialog(dialog) => {
+                                if verb == "shortcut" {
+                                    this.apps.progress = None;
+                                    this.apps.expanded = false;
+                                }
                                 this.status = old.clone();
                                 this.apps.dialog = Some(dialog);
                             }
@@ -875,6 +943,13 @@ impl Desktop {
                                         {
                                             this.scroll.scroll_to_item(i, ScrollStrategy::Center);
                                         }
+                                    }
+                                    Ok(None)
+                                        if verb == "shortcut"
+                                            && cancel_requested
+                                                .load(std::sync::atomic::Ordering::Relaxed) =>
+                                    {
+                                        this.status = t("shortcut.cancelled")
                                     }
                                     Ok(None) => this.status = old.clone(),
                                     Err(e) => {
@@ -920,6 +995,7 @@ mod tests {
             status: String::new(),
             empty: String::new(),
             days: None,
+            shortcut_review: false,
             custom_name: None,
         }
     }

@@ -268,7 +268,7 @@ impl Desktop {
             .cancel
             .as_ref()
             .is_some_and(|(signal, _)| signal.load(Ordering::Relaxed))
-            && a.position.is_some();
+            && (a.position.is_some() || a.lookup.is_some());
         let mut label = tr(if stopping {
             "uninstall.stopping_short"
         } else {
@@ -304,11 +304,20 @@ impl Desktop {
             line = line.child(action("stop-batch", tr(key), cx, |this, cx| {
                 if let Some((signal, _)) = &this.apps.cancel {
                     signal.store(true, Ordering::Relaxed);
-                    this.status = tr(if this.apps.id() == "updates" {
-                        "updates.stopping"
-                    } else {
-                        "uninstall.stopping"
-                    });
+                    this.status = tr(
+                        if this
+                            .apps
+                            .progress
+                            .as_ref()
+                            .is_some_and(|a| a.lookup.is_some())
+                        {
+                            "uninstall.stopping_short"
+                        } else if this.apps.id() == "updates" {
+                            "updates.stopping"
+                        } else {
+                            "uninstall.stopping"
+                        },
+                    );
                     cx.notify();
                 }
             }));

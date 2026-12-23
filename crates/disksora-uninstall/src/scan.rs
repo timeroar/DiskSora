@@ -43,6 +43,9 @@ pub enum Target {
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Evidence {
+    ShortcutTarget,
+    MatchingUninstaller,
+    ExactCommand,
     /// The folder the installer registered as the program's location.
     InstallLocation,
     /// The folder holding the program's uninstaller.

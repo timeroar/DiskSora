@@ -7,7 +7,14 @@ use crate::{ops, orphans, scan, traced};
 #[derive(Clone)]
 pub enum Origin {
     Independent,
-    Programs { apps: Vec<App>, force: bool },
+    Shortcut {
+        link: std::path::PathBuf,
+        exe: std::path::PathBuf,
+    },
+    Programs {
+        apps: Vec<App>,
+        force: bool,
+    },
     Recording(traced::Record),
 }
 
@@ -56,6 +63,11 @@ impl Origin {
     fn label(&self) -> String {
         match self {
             Self::Independent => "独立残留扫描".into(),
+            Self::Shortcut { link, .. } => link
+                .file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
             Self::Programs { apps, .. } => apps
                 .iter()
                 .map(|a| a.name.as_str())
@@ -65,7 +77,12 @@ impl Origin {
         }
     }
 
-    fn inspect(&self, installed: &[App], roots: &Roots) -> io::Result<(Vec<Finding>, Vec<String>)> {
+    fn inspect(
+        &self,
+        installed: &[App],
+        roots: &Roots,
+        progress: &dyn Fn(scan::ShortcutStage) -> io::Result<()>,
+    ) -> io::Result<(Vec<Finding>, Vec<String>)> {
         if matches!(self, Self::Independent) {
             let report = orphans::scan(installed, roots);
             let rows = report
@@ -102,6 +119,12 @@ impl Origin {
                 traced: row.evidence == Evidence::Traced,
             });
         };
+        if let Self::Shortcut { link, exe } = self {
+            let name = self.label();
+            for row in scan::shortcut_items(link, exe, installed, roots, progress)? {
+                add(&name, row);
+            }
+        }
         if let Self::Recording(record) = self {
             let others = scan::other_program_dirs(&[], installed, roots);
             let fresh = traced::load(&record.app_id)
@@ -144,8 +167,15 @@ impl Origin {
 
     pub fn review(self) -> io::Result<Review> {
         inventory::warm_up();
-        let inv = inventory::list_full();
-        let (items, mut warnings) = self.inspect(&inv.apps, &Roots::from_system())?;
+        self.review_inventory(inventory::list_full(), &|_| Ok(()))
+    }
+
+    pub fn review_inventory(
+        self,
+        inv: inventory::Inventory,
+        progress: &dyn Fn(scan::ShortcutStage) -> io::Result<()>,
+    ) -> io::Result<Review> {
+        let (items, mut warnings) = self.inspect(&inv.apps, &Roots::from_system(), progress)?;
         warnings.extend(inv.warnings);
         Ok(Review {
             origin: self,
@@ -161,7 +191,7 @@ impl Review {
         let inv = inventory::list_full();
         inv.require_complete()?;
         let roots = Roots::from_system();
-        let (fresh, _) = self.origin.inspect(&inv.apps, &roots)?;
+        let (fresh, _) = self.origin.inspect(&inv.apps, &roots, &|_| Ok(()))?;
         let targets = checked(&self.items, selected, &fresh)?;
         let ids: Vec<_> = self
             .origin

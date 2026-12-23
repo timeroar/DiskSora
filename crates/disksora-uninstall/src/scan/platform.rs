@@ -1,4 +1,6 @@
 use super::*;
+mod shortcut;
+pub use shortcut::*;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -149,6 +151,7 @@ fn shortcuts(
     dir: &Path,
     program: Option<&str>,
     product: Option<&str>,
+    exact: bool,
     depth: u32,
     found: &mut Vec<PathBuf>,
 ) -> bool {
@@ -156,11 +159,14 @@ fn shortcuts(
         program.is_some_and(|p| {
             links::target(lnk)
                 .and_then(|t| norm(&t))
-                .is_some_and(|t| within(&t, p))
+                .is_some_and(|t| if exact { t == p } else { within(&t, p) })
         }) || product.is_some_and(|code| {
             links::msi_product(lnk).is_some_and(|c| c.eq_ignore_ascii_case(code))
         })
     };
+    if crate::paths::real_directory(dir).is_err() {
+        return false;
+    }
     let Ok(entries) = fs::read_dir(dir) else {
         return false;
     };
@@ -171,7 +177,7 @@ fn shortcuts(
         let is_dir = e.file_type().is_ok_and(|t| t.is_dir());
         if is_dir && depth > 0 {
             let mut inner = Vec::new();
-            if shortcuts(&path, program, product, depth - 1, &mut inner) {
+            if shortcuts(&path, program, product, exact, depth - 1, &mut inner) && !exact {
                 found.push(path); // the whole folder stands for its shortcuts
                 any = true;
             } else {
@@ -241,9 +247,11 @@ pub fn owner_of_shortcut<'a>(lnk: &Path, all: &'a [App], roots: &Roots) -> Optio
                     .next()
                     .is_some_and(|k| k.eq_ignore_ascii_case(code));
         }
-        program_folder(app, all, roots)
-            .and_then(|dir| norm(&dir))
+        // Only build the full exclusion list for a folder that actually contains the EXE.
+        program_dir(app, roots, &[], &[])
+            .and_then(|(dir, ..)| norm(&dir))
             .is_some_and(|dir| target.as_ref().is_some_and(|file| within(file, &dir)))
+            && program_folder(app, all, roots).is_some()
     });
     let first = owners.next()?;
     owners.next().is_none().then_some(first)
@@ -321,10 +329,17 @@ pub fn scan(app: &App, all: &[App], roots: &Roots) -> Vec<Leftover> {
         let _com = links::Com::init();
         let mut found = Vec::new();
         for menu in &roots.start_menus {
-            shortcuts(menu, program_norm.as_deref(), product, 3, &mut found);
+            shortcuts(menu, program_norm.as_deref(), product, false, 3, &mut found);
         }
         for desktop in &roots.desktops {
-            shortcuts(desktop, program_norm.as_deref(), product, 0, &mut found);
+            shortcuts(
+                desktop,
+                program_norm.as_deref(),
+                product,
+                false,
+                0,
+                &mut found,
+            );
         }
         for path in found {
             let path = safety::resolve(&path);
@@ -493,7 +508,14 @@ fn scan_registry(
         }
     }
 
-    let Some(program) = program else { return out };
+    if let Some(program) = program {
+        out.extend(command_references(|cmd| runs_from(cmd, program)));
+    }
+    out
+}
+
+fn command_references(matches: impl Fn(&str) -> bool) -> Vec<Leftover> {
+    let mut out = Vec::new();
     let current_version = r"Microsoft\Windows\CurrentVersion";
     for hive in ["HKCU", "HKLM"] {
         for software in ["SOFTWARE", r"SOFTWARE\WOW6432Node"] {
@@ -509,7 +531,7 @@ fn scan_registry(
             {
                 if entry
                     .get_value::<String, _>("")
-                    .is_ok_and(|exe| runs_from(&exe, program))
+                    .is_ok_and(|exe| matches(&exe))
                 {
                     let k = format!(r"{hive}\{app_paths}\{name}");
                     if safety::check_key(&k).is_ok() {
@@ -528,8 +550,7 @@ fn scan_registry(
                 };
                 for (name, value) in k.enum_values().flatten() {
                     let full = format!(r"{hive}\{run_key}");
-                    if runs_from(&value.to_string(), program) && safety::check_value(&full).is_ok()
-                    {
+                    if matches(&value.to_string()) && safety::check_value(&full).is_ok() {
                         out.push(leftover(
                             Target::RegValue { key: full, name },
                             Evidence::RunsFromFolder,
@@ -547,7 +568,7 @@ fn scan_registry(
     {
         let image: Option<String> = open("HKLM", &format!(r"{services}\{name}"))
             .and_then(|k| k.get_value("ImagePath").ok());
-        if image.is_some_and(|i| runs_from(&i, program)) {
+        if image.is_some_and(|i| matches(&i)) {
             out.push(leftover(
                 Target::Service { name },
                 Evidence::RunsFromFolder,

@@ -208,3 +208,48 @@ fn command_lines_are_matched_against_the_program_folder() {
     assert!(!runs_from(r"C:\Program Files\App", &dir));
     assert!(!runs_from(r"\SystemRoot\System32\drivers\x.sys", &dir));
 }
+
+#[test]
+fn unregistered_shortcut_reviews_only_specific_files_and_rechecks_ownership() {
+    use crate::links::Com;
+    use windows::{
+        Win32::{
+            System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, IPersistFile},
+            UI::Shell::{IShellLinkW, ShellLink},
+        },
+        core::{HSTRING, Interface},
+    };
+    let _com = Com::init();
+    let s = Sandbox::new("shortcut-review");
+    let roots = s.roots();
+    let exe = s.file(r"Workspace\installed\DiskSoraTestRadar.exe");
+    let link = roots.desktops[0].join("测试雷达.lnk");
+    let data = s.dir(r"Profile\Roaming\DiskSoraTestRadar");
+    let unrelated = s.file(r"Workspace\installed\uninstall.exe");
+    let sibling = s.file(r"Workspace\installed\Other.exe");
+    // SAFETY: COM is initialized for this thread and only a sandbox link is saved.
+    let save = |path: &Path| unsafe {
+        let l: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).unwrap();
+        l.SetPath(&HSTRING::from(path.as_os_str())).unwrap();
+        l.cast::<IPersistFile>()
+            .unwrap()
+            .Save(&HSTRING::from(link.as_os_str()), true)
+            .unwrap();
+    };
+    save(&exe);
+    let review = || shortcut_items(&link, &exe, &[], &roots, &|_| Ok(()));
+    let rows = review().unwrap();
+    let paths: Vec<_> = rows
+        .iter()
+        .map(|r| PathBuf::from(r.target.location()))
+        .collect();
+    assert!(paths.contains(&exe) && paths.contains(&link) && paths.contains(&data));
+    assert!(!paths.contains(&unrelated) && !paths.contains(&sibling));
+    assert!(!paths.contains(&exe.parent().unwrap().to_path_buf()));
+    assert!(rows.iter().all(|r| !r.certain));
+    let mut owner = app("test", "DiskSoraTestRadar");
+    owner.install_location = exe.parent().unwrap().display().to_string();
+    assert!(shortcut_items(&link, &exe, &[owner], &roots, &|_| Ok(())).is_err());
+    save(&sibling);
+    assert!(review().is_err());
+}

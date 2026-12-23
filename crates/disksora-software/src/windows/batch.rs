@@ -9,6 +9,10 @@ use disksora_uninstall::{
 
 #[derive(Debug)]
 pub enum Progress {
+    Shortcut {
+        stage: disksora_uninstall::scan::ShortcutStage,
+        path: String,
+    },
     Updating {
         name: String,
         done: usize,
