@@ -5,12 +5,12 @@
 Install Rust 1.100.1 for MSVC x64, the Visual Studio C++ build tools, the Windows SDK, and NSIS 3. Run these commands from the repository root in PowerShell.
 
 ```powershell
-.\scripts\package-desktop.ps1 -Tag v0.1.2
-Get-Content .\dist\disksora-0.1.2\SHA256SUMS
-Get-FileHash .\dist\disksora-0.1.2\DiskSora-* -Algorithm SHA256
+.\scripts\package-desktop.ps1 -Tag v0.1.3
+Get-Content .\dist\disksora-0.1.3\SHA256SUMS
+Get-FileHash .\dist\disksora-0.1.3\DiskSora-* -Algorithm SHA256
 ```
 
-Replace `0.1.2` with the workspace version from `Cargo.toml`. The script rejects a mismatched tag. Both packages use the same GPUI executable with a verified administrator manifest and PerMonitorV2 DPI awareness.
+Replace `0.1.3` with the workspace version from `Cargo.toml`. The script rejects a mismatched tag. Both packages use the same GPUI executable with a verified administrator manifest and PerMonitorV2 DPI awareness.
 
 | File | Purpose |
 | --- | --- |

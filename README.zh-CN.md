@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.3"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.3 · Windows x64 · Rust · GPUI Kit · MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe"><img src="docs/readme/setup-zh-CN.svg" height="40" alt="下载安装版"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe"><img src="docs/readme/setup-zh-CN.svg" height="40" alt="下载安装版"></a>
   &nbsp;
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-zh-CN.svg" height="40" alt="下载便携版"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip"><img src="docs/readme/portable-zh-CN.svg" height="40" alt="下载便携版"></a>
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
     <td width="50%" valign="top">
       <a href="screenshots/gpui/quarantine-items.png"><img src="docs/readme/restore-zh-CN.svg" width="400" alt="隔离文件回到原目录。"></a>
       <h3>隔离与还原</h3>
-      <p>检查软件卸载后的残留。如果发现还有用的文件，可以从 DiskSora 隔离区逐项还原。</p>
+      <p>从快捷方式查找卸载程序，核对残留文件。隔离后的项目可以逐项还原。</p>
     </td>
   </tr>
 </table>
@@ -69,12 +69,12 @@ DiskSora 是一款 Windows 桌面工具，可以分析磁盘占用、整理文�
 
 ## 下载与安装
 
-从 [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。
+从 [v0.1.3](https://github.com/timeroar/DiskSora/releases/tag/v0.1.3) 下载 **Windows x64** 发行包，或查看[最新版本](https://github.com/timeroar/DiskSora/releases/latest)。
 
-- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)**　在向导中选择安装目录，安装后从开始菜单启动 DiskSora。升级时默认沿用原目录。若要更换安装位置，建议先卸载旧版。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
-- **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。
+- **[安装版](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe)**　在向导中选择安装目录，安装后从开始菜单启动 DiskSora。升级时默认沿用原目录。若要更换安装位置，建议先卸载旧版。设置保存在 Windows 用户配置目录，应用标识为 `DiskSora`。
+- **[便携版 ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip)**　完整解压到可信且可写的目录，保留同目录的 `DiskSora.portable`，双击 `DiskSora.exe` 即可。也可以运行 `.\DiskSora.exe --portable`。
 
-两种发行包运行时都会请求管理员权限。v0.1.2 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/SHA256SUMS) 核对。
+两种发行包运行时都会请求管理员权限。v0.1.3 安装包未签名，建议将下载文件的 SHA-256 与 [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/SHA256SUMS) 核对。
 
 ## 版本更新
 

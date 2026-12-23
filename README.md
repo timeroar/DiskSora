@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.2"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.2 · Windows x64 · Rust · GPUI Kit · MIT"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/tag/v0.1.3"><img src="docs/readme/platform.svg" width="414" alt="DiskSora v0.1.3 · Windows x64 · Rust · GPUI Kit · MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe"><img src="docs/readme/setup-en.svg" height="40" alt="Download installer"></a>
   &nbsp;
-  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
+  <a href="https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip"><img src="docs/readme/portable-en.svg" height="40" alt="Download portable ZIP"></a>
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ Select a demo to see the actual interface. The demos use sample data.
     <td width="50%" valign="top">
       <a href="screenshots/gpui/quarantine-items.png"><img src="docs/readme/restore-en.svg" width="400" alt="A quarantined file returns to its original folder."></a>
       <h3>Quarantine</h3>
-      <p>Review leftovers after an uninstall and restore quarantined items one at a time.</p>
+      <p>Find an uninstaller from a shortcut, review leftover files and restore quarantined items individually.</p>
     </td>
   </tr>
 </table>
@@ -69,12 +69,12 @@ Compare similar images, videos, and music. Explore [large files](screenshots/gpu
 
 ## Download
 
-Choose a **Windows x64** package from [v0.1.2](https://github.com/timeroar/DiskSora/releases/tag/v0.1.2) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest).
+Choose a **Windows x64** package from [v0.1.3](https://github.com/timeroar/DiskSora/releases/tag/v0.1.3) or check the [latest release](https://github.com/timeroar/DiskSora/releases/latest).
 
-- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-x64-setup.exe)** — Choose an installation folder in the wizard and open DiskSora from the Start menu. Upgrades default to the existing folder. To move DiskSora, uninstall the old copy first. Settings stay in your Windows profile under `DiskSora`.
-- **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/DiskSora-0.1.2-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.
+- **[Installer](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-x64-setup.exe)** — Choose an installation folder in the wizard and open DiskSora from the Start menu. Upgrades default to the existing folder. To move DiskSora, uninstall the old copy first. Settings stay in your Windows profile under `DiskSora`.
+- **[Portable ZIP](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/DiskSora-0.1.3-windows-x64-portable.zip)** — Extract the whole archive to a trusted, writable folder. Keep `DiskSora.portable` next to `DiskSora.exe` and double-click the executable. You can also run `.\DiskSora.exe --portable`.
 
-Both builds request administrator privileges. The v0.1.2 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.2/SHA256SUMS).
+Both builds request administrator privileges. The v0.1.3 installer is unsigned. Compare the SHA-256 hash of your download with [SHA256SUMS](https://github.com/timeroar/DiskSora/releases/download/v0.1.3/SHA256SUMS).
 
 ## Updates
 
