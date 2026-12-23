@@ -28,7 +28,7 @@ def write(path, content):
 
 
 # The version and review date describe the instructions that were actually checked.
-GUIDE_VERSION = "0.1.4"
+GUIDE_VERSION = "0.1.5"
 REVIEWED = "2026-12-23"
 SLUGS = ("disk-usage", "duplicates", "uninstall", "compare")
 GUIDES = {}
