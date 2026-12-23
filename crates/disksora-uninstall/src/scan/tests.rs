@@ -267,6 +267,51 @@ fn unregistered_shortcut_reviews_only_specific_files_and_rechecks_ownership() {
         assert!(!paths.contains(&unrelated));
         assert!(rows.iter().all(|r| !r.certain));
     }
+    // A filename alone was insufficient above. A corroborated script and an
+    // installer marker can add a candidate, but it must never be preselected.
+    std::fs::write(&unrelated, b"fixture Nullsoft.NSIS").unwrap();
+    let script = s.file(r"Workspace\测试雷达\测试雷达Path.bat");
+    save(&script);
+    let rows = shortcut_items(&link, &script, &[], &roots, &|_| Ok(())).unwrap();
+    assert!(rows.iter().any(|r| r.evidence == Evidence::LocalUninstaller
+        && PathBuf::from(r.target.location()) == unrelated
+        && !r.certain));
     save(&s.file(r"Workspace\测试雷达\readme.txt"));
     assert!(shortcut_target(&link).is_none());
+}
+
+#[test]
+fn local_uninstallers_preserve_case_and_stay_in_the_target_directory() {
+    let s = Sandbox::new("local-uninstallers");
+    let roots = s.roots();
+    let dir = s.dir(r"Workspace\NASM");
+    let single = s.file(r"Workspace\NASM\Uninstall.exe");
+    s.file(r"Workspace\NASM\nasmpath.bat");
+    s.file(r"Workspace\NASM\unins999.exe.config");
+    s.file(r"Workspace\NASM\uninstall.exe.bat");
+    s.file(r"Workspace\NASM\uninsXYZ.exe");
+    s.file(r"Workspace\NASM\Other\uninstall.exe");
+    s.file(r"Workspace\uninstall.exe");
+    let find = || local_uninstallers(&dir, &roots, &[]).unwrap();
+    assert_eq!(find(), [single.clone()]);
+    let more = s.file(r"Workspace\NASM\unins043.EXE");
+    let found = find();
+    assert_eq!(found.len(), 2);
+    assert!(found.contains(&single) && found.contains(&more));
+    assert!(
+        local_uninstallers(&dir, &roots, std::slice::from_ref(&dir))
+            .unwrap()
+            .is_empty()
+    );
+    s.file(r"Windows\Uninstall.exe");
+    assert!(
+        local_uninstallers(&roots.windows, &roots, &[])
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        local_uninstallers(Path::new("relative"), &roots, &[])
+            .unwrap()
+            .is_empty()
+    );
 }

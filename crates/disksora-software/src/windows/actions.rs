@@ -20,6 +20,36 @@ pub(super) fn confirm(title: &str, description: &str) -> bool {
         == MessageDialogResult::Yes
 }
 
+pub(super) fn has_uninstall_command(app: &App) -> bool {
+    if app.broken {
+        return false;
+    }
+    if app.id.starts_with("APPX:") || app.id.starts_with("STEAM:") {
+        return true;
+    }
+    disksora_uninstall::cmdline::exe_of(&app.uninstall_string)
+        .map(Path::new)
+        .is_some_and(|path| !path.is_absolute() || path.is_file())
+}
+
+pub(super) fn ask_shortcut_review(req: &Request, dir: &Path, files: &[PathBuf]) -> bool {
+    let Some(prompt) = &req.prompt else {
+        return false;
+    };
+    let (title, body) = if files.is_empty() {
+        (t("shortcut.absent"), msg!("shortcut.ask", dir.display()))
+    } else {
+        let list = files
+            .iter()
+            .map(|p| p.display().to_string())
+            .collect::<Vec<_>>()
+            .join("\n");
+        (t("shortcut.found"), msg!("shortcut.local", list))
+    };
+    let folder = files.first().and_then(|p| p.parent()).map(Path::to_owned);
+    prompt(&title, &body, PromptKind::ReviewShortcut { folder })
+}
+
 fn choose_file(install: bool) -> io::Result<Option<String>> {
     let extensions: &[&str] = if install {
         &["msi", "exe"]
@@ -289,63 +319,66 @@ impl Session {
         progress(ShortcutStage::Components)?;
         inventory::complete(&mut inv.apps);
         progress(ShortcutStage::Match)?;
-        let app = scan::owner_of_shortcut(path, &inv.apps, &Roots::from_system()).cloned();
+        let roots = Roots::from_system();
+        let app = scan::owner_of_shortcut(path, &inv.apps, &roots).cloned();
         if cancel.load(Ordering::Relaxed) {
             return Ok(None);
         }
-        let Some(app) = app else {
-            let exe = exe.ok_or_else(|| io::Error::other(t("shortcut.unknown")))?;
-            let origin = Origin::Shortcut {
-                link: path.to_owned(),
-                exe,
-            };
-            let review = origin.review_inventory(inv, &progress)?;
-            if cancel.load(Ordering::Relaxed) {
-                return Ok(None);
-            }
-            self.review = Some(review);
-            return self.load(review_page(), false).map(Some);
-        };
-        let missing = disksora_uninstall::cmdline::exe_of(&app.uninstall_string)
-            .map(Path::new)
-            .is_some_and(|path| path.is_absolute() && !path.is_file());
-        if app.broken
-            || ((missing || app.uninstall_string.trim().is_empty())
-                && !app.id.starts_with("APPX:")
-                && !app.id.starts_with("STEAM:"))
+        if let Some(app) = app.as_ref().filter(|a| has_uninstall_command(a)) {
+            req.page = ["apps", "system", "hidden", "store", "packages"]
+                .into_iter()
+                .filter_map(page)
+                .find(|p| p.category == Some(app.category))
+                .ok_or_else(|| io::Error::other(t("changed")))?;
+            req.quiet = false;
+            // Don't replace the user's displayed inventory before confirmation.
+            return self.run_programs(&req, vec![app.clone()], cancel, notify);
+        }
+
+        progress(ShortcutStage::Uninstaller)?;
+        let dir = exe
+            .as_deref()
+            .and_then(Path::parent)
+            .or_else(|| app.as_ref().map(|a| Path::new(&a.install_location)))
+            .filter(|dir| dir.is_absolute())
+            .ok_or_else(|| io::Error::other(t("shortcut.unknown")))?;
+        let removing = app.iter().map(|a| a.id.as_str()).collect::<Vec<_>>();
+        let other = scan::other_program_dirs(&removing, &inv.apps, &roots);
+        let mut files = scan::local_uninstallers(dir, &roots, &other)?;
+        // A registered application may put its launcher under bin and its
+        // uninstaller at the install root. Never guess an arbitrary parent.
+        if files.is_empty()
+            && let Some(location) = app.as_ref().map(|a| Path::new(&a.install_location))
+            && location.is_absolute()
+            && safety::norm(location) != safety::norm(dir)
         {
-            progress(ShortcutStage::Files)?;
-            let review = Origin::Programs {
-                apps: vec![app],
-                force: true,
-            }
-            .review_inventory(inv, &progress)?;
-            if cancel.load(Ordering::Relaxed) {
-                return Ok(None);
-            }
-            self.review = Some(review);
-            return self.load(review_page(), false).map(Some);
+            files = scan::local_uninstallers(location, &roots, &other)?;
         }
-        let target = ["apps", "system", "hidden", "store", "packages"]
-            .into_iter()
-            .filter_map(page)
-            .find(|p| p.category == Some(app.category))
-            .unwrap();
-        let mut view = self.load_with_inventory(target, false, Some(inv))?;
-        let index = self
-            .apps
-            .iter()
-            .position(|a| review::same_program(&app, a))
-            .ok_or_else(|| io::Error::other(t("changed")))?;
-        view.rows[index].suggested = true;
+        if cancel.load(Ordering::Relaxed)
+            || !ask_shortcut_review(&req, dir, &files)
+            || cancel.load(Ordering::Relaxed)
+        {
+            return Ok(None);
+        }
+        let origin = match app {
+            Some(app) => {
+                progress(ShortcutStage::Files)?;
+                Origin::Programs {
+                    apps: vec![app],
+                    force: true,
+                }
+            }
+            None => Origin::Shortcut {
+                link: path.to_owned(),
+                exe: exe.ok_or_else(|| io::Error::other(t("shortcut.unknown")))?,
+            },
+        };
+        let review = origin.review_inventory(inv, &progress)?;
         if cancel.load(Ordering::Relaxed) {
-            return Ok(Some(view));
+            return Ok(None);
         }
-        req.page = target;
-        req.indices = vec![index];
-        req.quiet = false;
-        // Same explicit confirmation and registration checks as the regular Uninstall button.
-        Ok(self.programs(&req, cancel, notify)?.or(Some(view)))
+        self.review = Some(review);
+        self.load(review_page(), false).map(Some)
     }
 
     fn install(&mut self, req: &Request, cancel: &AtomicBool) -> io::Result<Option<String>> {
@@ -519,12 +552,22 @@ impl Session {
         cancel: &AtomicBool,
         notify: &dyn Fn(Progress),
     ) -> io::Result<Option<View>> {
-        let force = req.action == "force";
-        let mut apps = req
+        let apps = req
             .indices
             .iter()
             .map(|&i| pick(&self.apps, i).cloned())
             .collect::<io::Result<Vec<_>>>()?;
+        self.run_programs(req, apps, cancel, notify)
+    }
+
+    fn run_programs(
+        &mut self,
+        req: &Request,
+        mut apps: Vec<App>,
+        cancel: &AtomicBool,
+        notify: &dyn Fn(Progress),
+    ) -> io::Result<Option<View>> {
+        let force = req.action == "force";
         let mut issues = Vec::new();
         let mut restart = false;
         if !force {

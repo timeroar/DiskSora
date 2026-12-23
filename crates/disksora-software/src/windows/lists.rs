@@ -224,15 +224,6 @@ impl Session {
     }
 
     pub(super) fn load(&mut self, page: Page, refresh: bool) -> io::Result<View> {
-        self.load_with_inventory(page, refresh, None)
-    }
-
-    pub(super) fn load_with_inventory(
-        &mut self,
-        page: Page,
-        refresh: bool,
-        inventory: Option<inventory::Inventory>,
-    ) -> io::Result<View> {
         let mut status = t("local");
         let mut empty = page.label("empty");
         let mut days = None;
@@ -325,7 +316,7 @@ impl Session {
                 if refresh {
                     inventory::warm_up();
                 }
-                let mut inv = inventory.unwrap_or_else(inventory::list_full);
+                let mut inv = inventory::list_full();
                 let today = Local::now().date_naive();
                 let cutoff = (today - Days::new(6)).to_string();
                 let today = today.to_string();

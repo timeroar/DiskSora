@@ -123,7 +123,7 @@ fn declining_in_app_quarantine_prompt_never_starts_moving_files() {
     req.indices = vec![1];
     let (tx, rx) = std::sync::mpsc::channel();
     req.prompt = Some(Box::new(move |title, text, confirming| {
-        assert!(confirming);
+        assert!(matches!(confirming, PromptKind::Confirm));
         assert_eq!(title, t("move"));
         assert!(text.contains("B.tmp") && !text.contains("A.tmp"));
         tx.send(()).unwrap();
@@ -477,4 +477,66 @@ fn cancelling_a_shortcut_lookup_never_opens_a_dialog() {
         .unwrap();
     assert!(cancel.load(Ordering::Relaxed));
     assert!(result.is_none() && !session.has_review());
+}
+
+#[test]
+fn local_candidates_offer_a_folder_but_only_explicit_consent_allows_review() {
+    let dir = std::path::Path::new(r"C:\Sample\NASM");
+    let file = dir.join("Uninstall.exe");
+    for found in [true, false] {
+        for allow in [true, false] {
+            let mut req = request("apps", "shortcut");
+            let (tx, rx) = std::sync::mpsc::channel();
+            req.prompt = Some(Box::new(move |title, text, kind| {
+                let PromptKind::ReviewShortcut { folder } = kind else {
+                    panic!("unexpected prompt")
+                };
+                assert_eq!(folder.as_deref(), found.then_some(dir));
+                assert_eq!(
+                    title,
+                    t(if found {
+                        "shortcut.found"
+                    } else {
+                        "shortcut.absent"
+                    })
+                );
+                assert!(text.contains(r"C:\Sample\NASM"));
+                assert_eq!(text.contains("Uninstall.exe"), found);
+                tx.send(()).unwrap();
+                allow
+            }));
+            let files = if found {
+                std::slice::from_ref(&file)
+            } else {
+                &[]
+            };
+            assert_eq!(actions::ask_shortcut_review(&req, dir, files), allow);
+            rx.try_recv().unwrap();
+        }
+    }
+    let mut req = request("apps", "shortcut");
+    req.prompt = None;
+    assert!(!actions::ask_shortcut_review(&req, dir, &[file]));
+}
+
+#[test]
+fn registered_uninstallers_require_a_usable_command_or_a_platform_handler() {
+    let mut app = sample("App");
+    assert!(!actions::has_uninstall_command(&app));
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("Uninstall.exe");
+    app.uninstall_string = format!(r#""{}" /interactive"#, file.display());
+    assert!(!actions::has_uninstall_command(&app));
+    std::fs::write(&file, b"test only").unwrap();
+    assert!(actions::has_uninstall_command(&app));
+    app.broken = true;
+    assert!(!actions::has_uninstall_command(&app));
+    app.broken = false;
+    app.uninstall_string = "msiexec.exe /x {test}".into();
+    assert!(actions::has_uninstall_command(&app));
+    app.uninstall_string.clear();
+    for id in ["STEAM:123", "APPX:test"] {
+        app.id = id.into();
+        assert!(actions::has_uninstall_command(&app));
+    }
 }

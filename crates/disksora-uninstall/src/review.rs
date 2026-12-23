@@ -38,6 +38,7 @@ impl Evidence {
             Self::ShortcutTarget => "reason.ShortcutTarget",
             Self::ScriptProgram => "reason.ScriptProgram",
             Self::MatchingUninstaller => "reason.MatchingUninstaller",
+            Self::LocalUninstaller => "reason.LocalUninstaller",
             Self::ExactCommand => "reason.ExactCommand",
             Self::Shortcut => "reason.Shortcut",
             Self::NameMatch => "reason.NameMatch",

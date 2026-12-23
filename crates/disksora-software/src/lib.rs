@@ -28,7 +28,7 @@ macro_rules! msg {
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub use windows::{OperationReport, Progress, Request, Session, View, preferences};
+pub use windows::{OperationReport, Progress, PromptKind, Request, Session, View, preferences};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Page {

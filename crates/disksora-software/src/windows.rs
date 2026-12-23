@@ -46,7 +46,13 @@ pub struct View {
     pub custom_name: Option<String>,
 }
 
-pub type Prompt = Box<dyn Fn(&str, &str, bool) -> bool + Send>;
+pub enum PromptKind {
+    Message,
+    Confirm,
+    ReviewShortcut { folder: Option<std::path::PathBuf> },
+}
+
+pub type Prompt = Box<dyn Fn(&str, &str, PromptKind) -> bool + Send>;
 
 pub struct Request {
     pub prompt: Option<Prompt>,
@@ -69,14 +75,14 @@ pub struct Request {
 impl Request {
     fn confirm(&self, title: &str, text: &str) -> bool {
         match &self.prompt {
-            Some(prompt) => prompt(title, text, true),
+            Some(prompt) => prompt(title, text, PromptKind::Confirm),
             None => actions::confirm(title, text),
         }
     }
 
     fn message(&self, title: &str, text: &str) {
         if let Some(prompt) = &self.prompt {
-            prompt(title, text, false);
+            prompt(title, text, PromptKind::Message);
         } else {
             message(title, text);
         }

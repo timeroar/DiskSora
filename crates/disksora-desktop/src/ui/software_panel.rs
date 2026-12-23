@@ -4,7 +4,7 @@ mod restore;
 use crate::software::{Dialog, Reply};
 use crate::software::{Prefs, field};
 use component::button::ButtonVariants;
-use disksora_software::{Entry, page, preferences, t as tr};
+use disksora_software::{Entry, PromptKind, page, preferences, t as tr};
 
 fn source_badge(source: &str) -> Div {
     let (color, glyph) = match source {
@@ -50,7 +50,7 @@ impl Desktop {
         let apps = &self.apps;
         let id = apps.id();
         top = top.child(grow());
-        if apps.progress.is_some() {
+        if apps.progress.is_some() || apps.dialog.is_some() {
             return top;
         }
         if let Some((_, key)) = &apps.cancel
@@ -764,15 +764,16 @@ impl Desktop {
         if let Some(dialog) = self.apps.dialog.take() {
             if accepted && dialog.confirming && dialog.title.is_none() {
                 let mut activity = crate::software::Activity::new(cx);
-                (activity.stage, activity.hint) = if self.apps.id() == "updates" {
-                    if dialog.rows.is_empty() {
-                        ("progress.update", "updates.hint")
+                (activity.stage, activity.hint) =
+                    if !self.apps.shortcut_active && self.apps.id() == "updates" {
+                        if dialog.rows.is_empty() {
+                            ("progress.update", "updates.hint")
+                        } else {
+                            ("updates.installing", "updates.hint_install")
+                        }
                     } else {
-                        ("updates.installing", "updates.hint_install")
-                    }
-                } else {
-                    ("progress.uninstall", "uninstall.check_hint")
-                };
+                        ("progress.uninstall", "uninstall.check_hint")
+                    };
                 self.status = tr(activity.stage);
                 activity.queue = dialog.rows;
                 self.apps.expanded = false;
@@ -794,6 +795,8 @@ impl Desktop {
             };
             if let Some(answer) = dialog.answer {
                 let _ = answer.try_send(reply);
+            } else if self.page == Page::Software && self.apps.view.is_none() && !self.running() {
+                self.enter_software(cx);
             }
             cx.notify();
         }
@@ -806,7 +809,9 @@ impl Desktop {
         }
         let confirming = dialog.confirming;
         let plain = dialog.title.is_some();
-        let update = !plain && confirming && self.apps.id() == "updates";
+        let shortcut = matches!(dialog.title, Some((_, PromptKind::ReviewShortcut { .. })));
+        let update =
+            !self.apps.shortcut_active && !plain && confirming && self.apps.id() == "updates";
         let checking = update && dialog.rows.is_empty();
         let wide = window.viewport_size().width >= px(840.);
         let mut body = col().min_h_0().p_4().gap_3();
@@ -828,7 +833,39 @@ impl Desktop {
                 cx,
                 |this, cx| this.answer_software(false, cx),
             ));
-        if plain && confirming {
+        if let Some((_, PromptKind::ReviewShortcut { folder })) = &dialog.title {
+            if let Some(folder) = folder.clone() {
+                footer = footer.child(
+                    action(
+                        "show-uninstaller",
+                        tr("shortcut.open"),
+                        cx,
+                        move |this, cx| {
+                            let result = if folder.is_dir() {
+                                open::that(&folder)
+                            } else {
+                                Err(std::io::Error::other(tr("changed")))
+                            };
+                            if let Err(error) = result {
+                                if let Some(dialog) = this.apps.dialog.as_mut() {
+                                    dialog.text.push_str(&format!("\n{error}"));
+                                }
+                                cx.notify();
+                            }
+                        },
+                    )
+                    .primary(),
+                );
+            }
+            let scan = action("review-shortcut", tr("shortcut.scan"), cx, |this, cx| {
+                this.answer_software(true, cx)
+            });
+            footer = footer.child(if folder.is_none() {
+                scan.primary()
+            } else {
+                scan
+            });
+        } else if plain && confirming {
             footer = footer.child(
                 action("confirm-software", tr("proceed"), cx, |this, cx| {
                     this.answer_software(true, cx)
@@ -857,7 +894,7 @@ impl Desktop {
                         .text_size(px(13.))
                         .child(tr("uninstall.warning")),
                 )
-                .when(self.apps.quiet, |b| {
+                .when(!self.apps.shortcut_active && self.apps.quiet, |b| {
                     b.child(div().text_color(c.muted).child(tr("quiet.hint")))
                 });
             footer = footer.child(
@@ -900,13 +937,13 @@ impl Desktop {
                 .overflow_y_scroll()
                 .gap_1();
             for line in dialog.text.lines() {
-                for part in wrap_path(line, if wide && !plain { 78 } else { 54 }) {
+                for part in wrap_path(line, if wide && (!plain || shortcut) { 78 } else { 54 }) {
                     info = info.child(div().flex_none().child(part));
                 }
             }
             body = body.child(info);
         }
-        let heading = if let Some(title) = &dialog.title {
+        let heading = if let Some((title, _)) = &dialog.title {
             title.clone()
         } else if checking {
             tr("updates.check")
@@ -961,7 +998,9 @@ impl Desktop {
             .child(
                 col()
                     .w(
-                        (window.viewport_size().width - px(48.)).min(px(if checking || plain {
+                        (window.viewport_size().width - px(48.)).min(px(if shortcut && wide {
+                            640.
+                        } else if checking || plain {
                             480.
                         } else if update {
                             670.
@@ -1076,12 +1115,11 @@ impl Desktop {
         let wide = window.viewport_size().width >= px(1060.);
         self.apps.init_fields(window, cx);
         let p = &self.apps;
-        let mut body = col()
-            .flex_1()
-            .when(!p.associating(), |b| b.child(self.software_tabs(c, cx)));
+        let mut body = col().flex_1();
         if let Some(a) = &p.progress
             && let Some(step) = a.lookup
         {
+            let reviewing = step >= disksora_uninstall::scan::ShortcutStage::Files as usize;
             let mut steps = col()
                 .px_4()
                 .py_3()
@@ -1089,7 +1127,11 @@ impl Desktop {
                 .child(
                     div()
                         .font_weight(FontWeight::SEMIBOLD)
-                        .child(tr("shortcut.title")),
+                        .child(tr(if reviewing {
+                            "shortcut.analyzing"
+                        } else {
+                            "shortcut.finding"
+                        })),
                 )
                 .child(
                     div()
@@ -1102,6 +1144,11 @@ impl Desktop {
                 .iter()
                 .enumerate()
                 .take(step + 1)
+                .skip(if reviewing {
+                    disksora_uninstall::scan::ShortcutStage::Files as usize
+                } else {
+                    0
+                })
             {
                 let current = i == step;
                 steps = steps.child(
@@ -1123,6 +1170,17 @@ impl Desktop {
                 );
             }
             return body.child(steps).into_any_element();
+        }
+        if p.shortcut_active && p.dialog.is_some() {
+            return body.into_any_element();
+        }
+        if p.shortcut_active {
+            return body
+                .child(div().p_4().child(self.status.clone()))
+                .into_any_element();
+        }
+        if !p.associating() {
+            body = body.child(self.software_tabs(c, cx));
         }
         if p.show_placeholders() {
             return body.child(self.software_placeholders(c)).into_any_element();

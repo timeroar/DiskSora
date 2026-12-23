@@ -46,6 +46,7 @@ pub enum Evidence {
     ShortcutTarget,
     ScriptProgram,
     MatchingUninstaller,
+    LocalUninstaller,
     ExactCommand,
     /// The folder the installer registered as the program's location.
     InstallLocation,

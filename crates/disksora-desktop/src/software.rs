@@ -3,7 +3,7 @@
 use super::*;
 use component::input::{InputEvent, InputState};
 use disksora_software::{
-    Entry, OperationReport, Progress, Request, Selection, Session, View, page, t,
+    Entry, OperationReport, Progress, PromptKind, Request, Selection, Session, View, page, t,
 };
 use std::sync::{Arc, atomic::AtomicBool};
 
@@ -22,7 +22,7 @@ pub struct RestorePicker {
 }
 
 pub struct Dialog {
-    pub title: Option<String>,
+    pub title: Option<(String, PromptKind)>,
     pub rows: Vec<Entry>,
     pub text: String,
     pub confirming: bool,
@@ -33,7 +33,7 @@ pub struct Dialog {
 impl Dialog {
     pub fn notice(title: String, text: String) -> Self {
         Self {
-            title: Some(title),
+            title: Some((title, PromptKind::Message)),
             rows: vec![],
             text,
             confirming: false,
@@ -62,6 +62,8 @@ pub struct Panel {
     pub skip_scan: bool,
     pub expanded: bool,
     pub progress: Option<Activity>,
+    pub shortcut_active: bool,
+    pending_shortcut: Option<String>,
     pub report: Option<OperationReport>,
     pub manual: bool,
     pub adding: bool,
@@ -75,11 +77,12 @@ pub struct Panel {
     idle_key: Option<&'static str>,
 }
 
-pub const SHORTCUT_STEPS: [&str; 8] = [
+pub const SHORTCUT_STEPS: [&str; 9] = [
     "shortcut.resolve",
     "shortcut.inventory",
     "shortcut.components",
     "shortcut.match",
+    "shortcut.uninstaller",
     "shortcut.files",
     "shortcut.links",
     "shortcut.data",
@@ -587,7 +590,10 @@ impl Desktop {
 
     fn software_progress(&mut self, event: Progress, cx: &mut Context<Self>) {
         if self.apps.progress.is_none() {
-            self.apps.report = None;
+            if !matches!(event, Progress::Shortcut { stage, .. } if (stage as usize) < disksora_uninstall::scan::ShortcutStage::Files as usize)
+            {
+                self.apps.report = None;
+            }
             self.apps.expanded = false;
         }
         let activity = self.apps.progress.get_or_insert_with(|| Activity::new(cx));
@@ -675,6 +681,17 @@ impl Desktop {
                         if path.is_empty() {
                             return;
                         }
+                        // Opening the installed list is read-only. Finish it before
+                        // using the same session for a forwarded Explorer request.
+                        if this.apps.loading.is_some_and(|page| page.program())
+                            && this.apps.dialog.is_none()
+                            && this.apps.pending_shortcut.is_none()
+                        {
+                            this.apps.pending_shortcut = Some(path);
+                            this.status = t("shortcut.queued");
+                            cx.notify();
+                            return;
+                        }
                         if this.running()
                             || this.apps.dialog.is_some()
                             || this.apps.associating()
@@ -686,11 +703,9 @@ impl Desktop {
                             cx.notify();
                             return;
                         }
-                        this.switch_page(Page::Software, cx, false);
-                        this.apps.view = None;
-                        this.apps.search = None;
-                        this.apps.report = None;
-                        this.apps.selection = Selection::default();
+                        if this.page != Page::Software {
+                            this.switch_page(Page::Software, cx, false);
+                        }
                         this.start_software("apps", "shortcut", path, None, cx);
                     })
                     .is_err()
@@ -828,8 +843,14 @@ impl Desktop {
         };
         let prompt = ask.clone();
         let request = Request {
-            prompt: Some(Box::new(move |title, text, confirming| {
-                prompt(Some(title.to_owned()), vec![], text.to_owned(), confirming)
+            prompt: Some(Box::new(move |title, text, kind| {
+                let confirming = !matches!(kind, PromptKind::Message);
+                prompt(
+                    Some((title.to_owned(), kind)),
+                    vec![],
+                    text.to_owned(),
+                    confirming,
+                )
             })),
             dialog: Box::new(move |rows, text, confirming| ask(None, rows, text, confirming)),
             page: target,
@@ -859,6 +880,7 @@ impl Desktop {
             startup_args: input(1),
         };
         let session = panel.session.clone();
+        self.apps.shortcut_active = verb == "shortcut";
         let cancel = Arc::new(AtomicBool::new(false));
         let stop = match verb {
             "install" | "append" => Some("stop.trace"),
@@ -932,11 +954,19 @@ impl Desktop {
                                     this.apps.progress = None;
                                     this.apps.expanded = false;
                                 }
-                                this.status = old.clone();
+                                this.status = if verb == "shortcut" {
+                                    dialog.title.as_ref().map_or_else(
+                                        || t("uninstall.title"),
+                                        |(title, _)| title.clone(),
+                                    )
+                                } else {
+                                    old.clone()
+                                };
                                 this.apps.dialog = Some(dialog);
                             }
                             Event::Finished(result) => {
                                 this.apps.loading = None;
+                                this.apps.shortcut_active = false;
                                 this.busy = false;
                                 if this.apps.progress.take().is_some() || this.apps.report.is_none()
                                 {
@@ -959,6 +989,9 @@ impl Desktop {
                                                 | "review-record"
                                         ) {
                                             this.apps.expanded = false;
+                                            this.apps.report = None;
+                                        }
+                                        if verb == "shortcut" && view.shortcut_review {
                                             this.apps.report = None;
                                         }
                                         this.status = view.status.clone();
@@ -988,6 +1021,16 @@ impl Desktop {
                                         this.apps.dialog =
                                             Some(Dialog::notice(t("failed"), this.status.clone()));
                                     }
+                                }
+                                if let Some(path) = this.apps.pending_shortcut.take()
+                                    && this.apps.dialog.is_none()
+                                {
+                                    this.start_software("apps", "shortcut", path, None, cx);
+                                } else if verb == "shortcut"
+                                    && this.apps.view.is_none()
+                                    && this.apps.dialog.is_none()
+                                {
+                                    this.enter_software(cx);
                                 }
                             }
                         }
