@@ -35,4 +35,4 @@ jobs:
         run: |
           $version = $env:GITHUB_REF_NAME.Substring(1)
           Set-Location "dist/disksora-$version"
-          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag --draft --generate-notes --title "DiskSora $version" "DiskSora-$version-x64-setup.exe" "DiskSora-$version-windows-x64-portable.zip" SHA256SUMS
+          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag --draft --generate-notes --title "DiskSora $version" "DiskSora-$version-x64-setup.exe" "DiskSora-$version-windows-x64-portable.zip" SHA256SUMS latest.json

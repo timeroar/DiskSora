@@ -92,10 +92,13 @@ try {
     # Only the ZIP receives the marker. Installed builds keep per-user settings.
     [IO.File]::WriteAllText("$payload\DiskSora.portable", "DiskSora $version", [Text.UTF8Encoding]::new($false))
     Compress-Archive -Path "$payload\*" -DestinationPath $zip -Force
-    $sums = foreach ($file in $zip,$setup) {
+    $files = foreach ($file in $zip,$setup) {
         $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-        "$hash  $([IO.Path]::GetFileName($file))"
+        [ordered]@{ name = [IO.Path]::GetFileName($file); sha256 = $hash }
     }
+    $manifest = [ordered]@{ version = $version; files = @($files) } | ConvertTo-Json -Depth 3
+    [IO.File]::WriteAllText((Join-Path $out "latest.json"), $manifest, [Text.UTF8Encoding]::new($false))
+    $sums = foreach ($entry in $files) { "$($entry.sha256)  $($entry.name)" }
     [IO.File]::WriteAllLines((Join-Path $out "SHA256SUMS"), [string[]]$sums, [Text.UTF8Encoding]::new($false))
     Write-Output $zip,$setup
 } finally {
