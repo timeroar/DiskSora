@@ -40,6 +40,22 @@ enum Page {
 }
 
 impl Page {
+    fn available_or_disk(self, results: &HashMap<ToolKind, Results>) -> Self {
+        // Starting a space scan removes all four lists. Only the final batch restores
+        // them, including empty lists and partial lists from a stopped scan.
+        // Removing files may invalidate only the disk tree, leaving these lists usable.
+        if let Self::Scan(tool) = self
+            && tool.is_free_space()
+            && tool != ToolKind::DiskUsage
+            && !matches!(
+                results.get(&tool).and_then(|r| r.data.as_deref()),
+                Some(disksora_engine::ToolResult::Flat { .. })
+            )
+        {
+            return Self::Scan(ToolKind::DiskUsage);
+        }
+        self
+    }
     fn startup(tool: Option<&str>, has_paths: bool) -> Self {
         match tool {
             None if has_paths => Self::Scan(ToolKind::DiskUsage),
@@ -222,6 +238,7 @@ impl Desktop {
         } else {
             if flag("--ui-dark") { Some(true) } else { theme }
         };
+        view.page = view.page.available_or_disk(&view.results);
         view.launch_options(window, cx);
         view
     }
@@ -277,6 +294,7 @@ impl Desktop {
         self.switch_page(page, cx, true);
     }
     fn switch_page(&mut self, page: Page, cx: &mut Context<Self>, load: bool) {
+        let page = page.available_or_disk(&self.results);
         #[cfg(windows)]
         if (self.page == Page::Software || page == Page::Software) && self.busy {
             return;
@@ -288,7 +306,7 @@ impl Desktop {
         if page != self.page
             && let Some(j) = self.job.as_mut()
         {
-            j.preview.clear();
+            j.on_page_change();
         }
         self.settings_tab = ui::SettingsTab::Basic;
         self.sheet = None;
@@ -318,6 +336,7 @@ impl Desktop {
         self.visible.clear();
         self.scroll = UniformListScrollHandle::new();
         let stale = (self.disk.take(), std::mem::take(&mut self.results));
+        self.page = self.page.available_or_disk(&self.results);
         std::thread::spawn(move || drop(stale));
     }
     fn location(&mut self, path: PathBuf, cx: &mut Context<Self>) {
@@ -325,12 +344,13 @@ impl Desktop {
             return;
         }
         self.sheet = None;
-        self.reset();
-        self.preset.included = vec![path];
-        if matches!(
+        let auto_scan = matches!(
             self.current(),
             Some(ToolKind::DiskUsage | ToolKind::BigFiles)
-        ) {
+        );
+        self.reset();
+        self.preset.included = vec![path];
+        if auto_scan {
             self.start(cx)
         }
         cx.notify();
@@ -343,12 +363,13 @@ impl Desktop {
             && !paths.is_empty()
         {
             self.sheet = None;
-            self.reset();
-            self.preset.included = paths;
-            if matches!(
+            let auto_scan = matches!(
                 self.current(),
                 Some(ToolKind::DiskUsage | ToolKind::BigFiles)
-            ) {
+            );
+            self.reset();
+            self.preset.included = paths;
+            if auto_scan {
                 self.start(cx)
             }
             cx.notify();
@@ -377,6 +398,8 @@ impl Desktop {
                 .filter(|k| k.is_free_space())
                 .filter_map(|k| self.results.remove(k))
                 .collect();
+            self.page = self.page.available_or_disk(&self.results);
+            self.show_tree = false;
             std::thread::spawn(move || drop((stale, old)));
         }
         self.job = Some(Job::start(scan::request(tool, &self.preset, &self.config)));
@@ -419,40 +442,29 @@ impl Desktop {
                 }
                 cx.notify();
             }
-        } else if let Some(tool) = tool {
-            job.preview(tool);
+        } else if let Some(tool) = tool
+            && job.preview(tool)
+        {
+            cx.notify();
         }
         for e in job.events.try_iter() {
             match e.stage.as_str() {
                 "mft-denied" => job.mft_denied = true,
-                "start" | "done" => {}
+                "start" if job.tool != ToolKind::SimilarImages => {}
+                "done" => {}
                 _ => job.progress = Some(e),
             }
         }
         if let Some(e) = &job.progress {
-            let stage = if job.control.is_stop_requested() {
-                i18n::t("task.stopping")
-            } else if job.control.is_pause_requested() {
-                i18n::t("label.paused")
-            } else if job.tool.is_free_space()
-                || job.tool == ToolKind::BrokenFiles
-                || e.message.is_empty()
-            {
-                labels::stage_label(&e.stage)
-            } else {
-                e.message.clone()
-            };
+            let stage = job.stage_label();
             let total = if e.total > 0 {
                 format!(" / {}", ui::number(e.total))
             } else {
                 String::new()
             };
-            let count = if job.control.is_pause_requested() {
-                job.control.processed()
-            } else {
-                e.processed
-            };
-            let total = if e.bytes_total > 0 && job.tool == ToolKind::BrokenFiles {
+            let total = if e.bytes_total > 0
+                && matches!(job.tool, ToolKind::BrokenFiles | ToolKind::SimilarImages)
+            {
                 format!(
                     "{}   ·   {} / {}",
                     total,
@@ -462,19 +474,16 @@ impl Desktop {
             } else {
                 total
             };
-            let time = job.control.active_elapsed_ms() / 1000;
             let path = e
                 .current_path
                 .as_ref()
                 .map(|p| p.display().to_string())
                 .unwrap_or_default();
             let status = format!(
-                "{}   ·   {stage}   {}{total}   ·   {:02}:{:02}:{:02}     {path}",
+                "{}   ·   {stage}   {}{total}   ·   {}     {path}",
                 ui::scan_title(job.tool),
-                ui::number(count),
-                time / 3600,
-                time / 60 % 60,
-                time % 60
+                ui::number(job.progress_count()),
+                job.elapsed_label()
             );
             if self.status != status {
                 self.status = status;
@@ -514,6 +523,9 @@ impl Desktop {
                     self.disk = b.disk;
                 }
                 self.results.extend(b.results);
+                if job.return_to_list && !stopped && self.current() == Some(ToolKind::DiskUsage) {
+                    self.page = Page::Scan(tool).available_or_disk(&self.results);
+                }
                 self.status = format!(
                     "{}   {}   {:.1} s",
                     ui::scan_title(tool),
@@ -789,6 +801,32 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::{Page, ToolKind};
+
+    #[test]
+    fn space_lists_open_with_partial_or_complete_results_even_when_empty() {
+        use disksora_engine::tools::free_space::FreeSpaceBundle;
+        let disk = Page::Scan(ToolKind::DiskUsage);
+        let mut results = std::collections::HashMap::new();
+        for &tool in ToolKind::all() {
+            let tab = Page::Scan(tool);
+            if !tool.is_free_space() || tool == ToolKind::DiskUsage {
+                assert!(tab.available_or_disk(&results) == tab);
+                continue;
+            }
+            assert!(tab.available_or_disk(&results) == disk);
+            for incomplete in [true, false] {
+                let mut bundle = FreeSpaceBundle {
+                    incomplete,
+                    ..Default::default()
+                };
+                results.insert(tool, super::Results::new(bundle.take_result(tool).unwrap()));
+                assert_eq!(results[&tool].partial, incomplete);
+                assert!(tab.available_or_disk(&results) == tab, "{tool:?}");
+                results.clear();
+                assert!(tab.available_or_disk(&results) == disk);
+            }
+        }
+    }
 
     #[test]
     fn startup_opens_overview_unless_a_scan_is_requested() {

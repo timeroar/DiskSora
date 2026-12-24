@@ -263,6 +263,20 @@ impl Desktop {
         c: Colors,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
+        let item = row()
+            .id(key)
+            .rounded_md()
+            .px_3()
+            .gap_3()
+            .h(px(27.))
+            .flex_none();
+        if page.available_or_disk(&self.results) != page {
+            return item
+                .text_color(c.muted)
+                .opacity(0.5)
+                .child(icon(symbol, c.muted))
+                .child(grow().child(label));
+        }
         let active = self.page == page;
         let count = match page {
             Page::Scan(tool)
@@ -272,14 +286,7 @@ impl Desktop {
             }
             _ => None,
         };
-        row()
-            .id(key)
-            .rounded_md()
-            .px_3()
-            .gap_3()
-            .h(px(27.))
-            .flex_none()
-            .cursor_pointer()
+        item.cursor_pointer()
             .when(active, |d| {
                 d.bg(c.active)
                     .text_color(c.accent)
@@ -299,7 +306,7 @@ impl Desktop {
             .when(
                 self.job
                     .as_ref()
-                    .is_some_and(|j| page == Page::Scan(j.tool)),
+                    .is_some_and(|j| page == Page::Scan(j.tool).available_or_disk(&self.results)),
                 |d| d.child(icon("loader", c.accent)),
             )
             .on_click(cx.listener(move |this, _, window, cx| {
@@ -544,6 +551,77 @@ impl Desktop {
         }
         content.into_any_element()
     }
+    fn scan_controls(parent: Div, job: &Job, cx: &Context<Self>) -> Div {
+        let paused = job.control.state() == ScanState::Paused;
+        parent
+            .child(
+                action(
+                    "pause",
+                    t(if paused { "btn.resume" } else { "btn.pause" }),
+                    cx,
+                    Self::pause,
+                )
+                .disabled(job.control.is_stop_requested()),
+            )
+            .child(
+                action("stop", t("btn.stop"), cx, Self::stop_scan)
+                    .disabled(job.control.is_stop_requested()),
+            )
+    }
+    fn image_progress(&self, job: &Job, c: Colors, cx: &Context<Self>) -> AnyElement {
+        let event = job.progress.as_ref();
+        let count = job.progress_count();
+        let total = event.map_or(0, |e| e.total);
+        let path = event
+            .and_then(|e| e.current_path.as_ref())
+            .or_else(|| self.preset.included.first())
+            .map(|p| p.display().to_string())
+            .unwrap_or_default();
+        let amount = if total > 0 {
+            format!("{} / {}", number(count), number(total))
+        } else {
+            number(count)
+        };
+        let panel = col()
+            .w_full()
+            .max_w(px(540.))
+            .p_5()
+            .gap_3()
+            .rounded_lg()
+            .border_1()
+            .border_color(c.border)
+            .bg(c.panel)
+            .child(
+                row()
+                    .child(icon("loader-circle", c.accent))
+                    .child(
+                        grow()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(job.stage_label()),
+                    )
+                    .child(div().text_color(c.accent).child(amount))
+                    .child(div().text_color(c.muted).child(job.elapsed_label())),
+            )
+            .when(total > 0, |d| {
+                d.child(bar(count as f32 / total as f32, c.accent, c))
+            })
+            .child(
+                div()
+                    .id("image-scan-path")
+                    .text_color(c.muted)
+                    .truncate()
+                    .child(path.clone())
+                    .tooltip(move |_, cx| cx.new(|_| FileTip(path.clone(), c)).into()),
+            )
+            .child(Self::scan_controls(row().justify_end(), job, cx));
+        col()
+            .flex_1()
+            .p_4()
+            .items_center()
+            .justify_center()
+            .child(panel)
+            .into_any_element()
+    }
     fn footer(&self, c: Colors, cx: &Context<Self>) -> Div {
         #[cfg(windows)]
         if self.page == Page::Software
@@ -606,21 +684,7 @@ impl Desktop {
             ));
         }
         if let Some(job) = self.job.as_ref() {
-            let paused = job.control.state() == ScanState::Paused;
-            foot = foot
-                .child(
-                    action(
-                        "pause",
-                        t(if paused { "btn.resume" } else { "btn.pause" }),
-                        cx,
-                        Self::pause,
-                    )
-                    .disabled(job.control.is_stop_requested()),
-                )
-                .child(
-                    action("stop", t("btn.stop"), cx, Self::stop_scan)
-                        .disabled(job.control.is_stop_requested()),
-                );
+            foot = Self::scan_controls(foot, job, cx);
         }
         if let Some(progress) = &self.batch {
             foot = foot
@@ -681,6 +745,11 @@ fn wrap_path(mut text: &str, width: usize) -> impl Iterator<Item = String> + '_ 
 struct FileTip(String, Colors);
 impl Render for FileTip {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.body()
+    }
+}
+impl FileTip {
+    fn body(&self) -> Div {
         let c = self.1;
         let mut body = col()
             .w(px(430.))
@@ -781,7 +850,14 @@ impl Render for Desktop {
             self.cli_pending = false;
             self.test_stop(window, cx);
         }
+        let image_progress = self
+            .job
+            .as_ref()
+            .is_some_and(|j| j.waiting_for_images(self.current()));
         let page = match self.page {
+            Page::Scan(SimilarImages) if image_progress => {
+                self.image_progress(self.job.as_ref().unwrap(), c, cx)
+            }
             Page::Overview => self.overview(c, cx),
             Page::Scan(DiskUsage) if self.disk.is_some() => self.space(c, wide, cx),
             Page::Scan(BigFiles) if self.show_tree && self.disk.is_some() => {
@@ -904,7 +980,7 @@ impl Render for Desktop {
                     })
                     .when_some(self.current(), |d, k| d.child(self.scan_bar(k, c, cx)))
                     .child(page)
-                    .child(self.footer(c, cx)),
+                    .when(!image_progress, |d| d.child(self.footer(c, cx))),
             )
             .when_some(
                 self.sheet.as_ref().filter(|_| !self.advanced_open()),

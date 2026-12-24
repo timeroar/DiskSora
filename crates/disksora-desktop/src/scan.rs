@@ -11,6 +11,7 @@ use std::{collections::HashMap, path::PathBuf, sync::Arc, thread};
 pub struct Job {
     pub control: ScanControl,
     pub mft_denied: bool,
+    pub return_to_list: bool,
     pub progress: Option<ProgressEvent>,
     tree: Arc<Mutex<SpaceTree>>,
     bundle: Arc<Mutex<FreeSpaceBundle>>,
@@ -71,17 +72,61 @@ impl Job {
     pub fn covers(&self, tool: ToolKind) -> bool {
         self.tool == tool || (tool.is_free_space() && self.tool.is_free_space())
     }
+    pub fn waiting_for_images(&self, current: Option<ToolKind>) -> bool {
+        current == Some(ToolKind::SimilarImages)
+            && self.covers(ToolKind::SimilarImages)
+            && self.preview.is_empty()
+    }
+    pub fn on_page_change(&mut self) {
+        self.return_to_list = false;
+        // These matchers may publish just once. A consumed snapshot cannot be fetched again.
+        if !matches!(
+            self.tool,
+            ToolKind::SimilarImages | ToolKind::SimilarVideos | ToolKind::SameMusic
+        ) {
+            self.preview.clear();
+        }
+    }
+    pub fn stage_label(&self) -> String {
+        if self.control.is_stop_requested() {
+            return disksora_engine::i18n::t("task.stopping");
+        }
+        if self.control.is_pause_requested() {
+            return disksora_engine::i18n::t("label.paused");
+        }
+        let Some(e) = &self.progress else {
+            return disksora_engine::i18n::t("stage.start");
+        };
+        if self.tool.is_free_space()
+            || matches!(self.tool, ToolKind::BrokenFiles | ToolKind::SimilarImages)
+            || e.message.is_empty()
+        {
+            crate::labels::stage_label(&e.stage)
+        } else {
+            e.message.clone()
+        }
+    }
+    pub fn progress_count(&self) -> u64 {
+        match &self.progress {
+            Some(e) if !self.control.is_pause_requested() => e.processed,
+            _ => self.control.processed(),
+        }
+    }
+    pub fn elapsed_label(&self) -> String {
+        let time = self.control.active_elapsed_ms() / 1000;
+        format!("{:02}:{:02}:{:02}", time / 3600, time / 60 % 60, time % 60)
+    }
     pub fn refresh_disk(&self, disk: &mut Disk, selected: &mut Option<usize>) -> bool {
         self.tree
             .try_lock()
             .is_some_and(|tree| disk.refresh(&tree, selected))
     }
-    pub fn preview(&mut self, tool: ToolKind) {
+    pub fn preview(&mut self, tool: ToolKind) -> bool {
         if tool == ToolKind::DiskUsage
             || !self.covers(tool)
             || self.last_preview.elapsed().as_millis() < 400
         {
-            return;
+            return false;
         }
         self.last_preview = std::time::Instant::now();
         let next = if tool.is_free_space() {
@@ -108,7 +153,9 @@ impl Job {
                 _ => Vec::new(),
             };
             thread::spawn(move || drop(data));
+            return true;
         }
+        false
     }
     pub fn start(mut req: ScanRequest) -> Self {
         let tool = req.tool;
@@ -159,6 +206,7 @@ impl Job {
         Self {
             control,
             mft_denied: false,
+            return_to_list: tool.is_free_space() && tool != ToolKind::DiskUsage,
             progress: None,
             tool,
             events,
@@ -266,6 +314,93 @@ mod tests {
         let mut req = request(tool, preset, &AppConfig::default());
         req.prefer_mft = false;
         Job::start(req)
+    }
+
+    fn publish_preview_group(control: &ScanControl) {
+        let files = ["first.png", "second.png"].map(|name| disksora_engine::FileItem {
+            path: name.into(),
+            size: 42,
+            modified: 0,
+            hash: None,
+            hardlink_id: None,
+            is_reference: false,
+            suggested_keep: false,
+        });
+        control.publish_live(disksora_engine::ToolResult::Duplicates {
+            groups: vec![disksora_engine::reclaim::finalize_group(files.into())],
+            incomplete: true,
+        });
+    }
+
+    #[test]
+    fn image_progress_yields_to_the_first_preview_and_survives_navigation() {
+        use ToolKind::*;
+        let dir = tempfile::tempdir().unwrap();
+        let p = Preset {
+            included: vec![dir.path().to_owned()],
+            ..Default::default()
+        };
+        let mut req = request(SimilarImages, &p, &AppConfig::default());
+        req.use_cache = false;
+        let mut job = Job::start(req);
+        job.done
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .unwrap()
+            .unwrap();
+        assert!(job.waiting_for_images(Some(SimilarImages)));
+        job.on_page_change();
+        assert!(!job.waiting_for_images(None));
+        assert!(!job.waiting_for_images(Some(SimilarVideos)));
+        job.on_page_change();
+        assert!(job.waiting_for_images(Some(SimilarImages)));
+
+        publish_preview_group(&job.control);
+        job.last_preview -= std::time::Duration::from_secs(1);
+        assert!(job.preview(SimilarImages));
+        assert!(!job.waiting_for_images(Some(SimilarImages)));
+        job.on_page_change();
+        job.on_page_change();
+        job.last_preview -= std::time::Duration::from_secs(1);
+        assert!(!job.preview(SimilarImages));
+        assert_eq!(job.preview[0].0, "first.png");
+        assert!(!job.waiting_for_images(Some(SimilarImages)));
+    }
+
+    #[test]
+    fn navigation_keeps_video_and_music_previews_but_clears_duplicates() {
+        use ToolKind::*;
+        for tool in [SimilarVideos, SameMusic, Duplicates] {
+            // Feed the live channel directly without starting a media scan or requiring FFmpeg.
+            let mut job = Job {
+                tool,
+                control: ScanControl::new(),
+                mft_denied: false,
+                return_to_list: false,
+                progress: None,
+                tree: Default::default(),
+                bundle: Default::default(),
+                seen: 0,
+                last_preview: std::time::Instant::now() - std::time::Duration::from_secs(1),
+                preview: vec![],
+                events: crossbeam_channel::never(),
+                done: crossbeam_channel::never(),
+            };
+            assert!(!job.waiting_for_images(Some(tool)));
+            publish_preview_group(&job.control);
+            assert!(job.preview(tool));
+            assert_eq!(job.preview.len(), 2);
+            let displayed = job.preview.clone();
+
+            job.on_page_change();
+            job.on_page_change();
+            job.last_preview -= std::time::Duration::from_secs(1);
+            assert!(!job.preview(tool));
+            if tool == Duplicates {
+                assert!(job.preview.is_empty());
+            } else {
+                assert_eq!(job.preview, displayed, "{tool:?}");
+            }
+        }
     }
 
     #[test]
@@ -385,6 +520,10 @@ mod tests {
         };
         for &origin in disksora_engine::tools::free_space::free_space_tools() {
             let mut job = start_fixture_scan(origin, &p);
+            assert_eq!(job.return_to_list, origin != DiskUsage);
+            assert!(!job.waiting_for_images(Some(SimilarImages)));
+            job.on_page_change();
+            assert!(!job.return_to_list);
             for &page in disksora_engine::tools::free_space::free_space_tools() {
                 job.last_preview -= std::time::Duration::from_secs(1);
                 job.preview(page);
@@ -406,6 +545,8 @@ mod tests {
                 (EmptyFiles, 1, "zero.txt"),
                 (EmptyFolders, 1, "empty"),
             ] {
+                let tab = crate::Page::Scan(page);
+                assert!(tab.available_or_disk(&batch.results) == tab);
                 let r = &batch.results[&page];
                 assert_eq!(r.files, count, "{origin:?} -> {page:?}");
                 assert!(r.entry(0).unwrap().path.ends_with(name));
