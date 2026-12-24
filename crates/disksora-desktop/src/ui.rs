@@ -568,7 +568,7 @@ impl Desktop {
                     .disabled(job.control.is_stop_requested()),
             )
     }
-    fn image_progress(&self, job: &Job, c: Colors, cx: &Context<Self>) -> AnyElement {
+    fn preview_progress(&self, job: &Job, c: Colors, cx: &Context<Self>) -> AnyElement {
         let event = job.progress.as_ref();
         let count = job.progress_count();
         let total = event.map_or(0, |e| e.total);
@@ -607,7 +607,7 @@ impl Desktop {
             })
             .child(
                 div()
-                    .id("image-scan-path")
+                    .id("preview-scan-path")
                     .text_color(c.muted)
                     .truncate()
                     .child(path.clone())
@@ -850,13 +850,13 @@ impl Render for Desktop {
             self.cli_pending = false;
             self.test_stop(window, cx);
         }
-        let image_progress = self
+        let preview_progress = self
             .job
             .as_ref()
-            .is_some_and(|j| j.waiting_for_images(self.current()));
+            .is_some_and(|j| j.waiting_for_preview(self.current()));
         let page = match self.page {
-            Page::Scan(SimilarImages) if image_progress => {
-                self.image_progress(self.job.as_ref().unwrap(), c, cx)
+            Page::Scan(_) if preview_progress => {
+                self.preview_progress(self.job.as_ref().unwrap(), c, cx)
             }
             Page::Overview => self.overview(c, cx),
             Page::Scan(DiskUsage) if self.disk.is_some() => self.space(c, wide, cx),
@@ -905,15 +905,15 @@ impl Render for Desktop {
                             }),
                     );
                 for (i, (path, amount, reason)) in job.preview.iter().enumerate() {
-                    let tip = format!("{path}\n{}\n{reason}", bytes(*amount));
+                    let tip = format!("{}\n{}\n{reason}", path.display(), bytes(*amount));
                     view = view.child(
                         row()
                             .id(("live-file", i))
                             .h(px(29.))
                             .flex_none()
                             .hover(move |s| s.bg(c.active))
-                            .tooltip(move |_, cx| cx.new(|_| FileTip(tip.clone(), c)).into())
-                            .child(grow().child(path.clone()))
+                            .tooltip(FileTip(tip, c).for_row(k, path))
+                            .child(grow().child(path.display().to_string()))
                             .child(value(bytes(*amount), 95.))
                             .when(!reason.is_empty(), |r| {
                                 r.child(
@@ -980,7 +980,7 @@ impl Render for Desktop {
                     })
                     .when_some(self.current(), |d, k| d.child(self.scan_bar(k, c, cx)))
                     .child(page)
-                    .when(!image_progress, |d| d.child(self.footer(c, cx))),
+                    .when(!preview_progress, |d| d.child(self.footer(c, cx))),
             )
             .when_some(
                 self.sheet.as_ref().filter(|_| !self.advanced_open()),

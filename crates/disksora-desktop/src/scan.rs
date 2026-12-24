@@ -17,7 +17,7 @@ pub struct Job {
     bundle: Arc<Mutex<FreeSpaceBundle>>,
     seen: u64,
     last_preview: std::time::Instant,
-    pub preview: Vec<(String, u64, String)>,
+    pub preview: Vec<(PathBuf, u64, String)>,
     pub tool: ToolKind,
     pub events: Receiver<ProgressEvent>,
     pub done: Receiver<anyhow::Result<Batch>>,
@@ -72,18 +72,23 @@ impl Job {
     pub fn covers(&self, tool: ToolKind) -> bool {
         self.tool == tool || (tool.is_free_space() && self.tool.is_free_space())
     }
-    pub fn waiting_for_images(&self, current: Option<ToolKind>) -> bool {
-        current == Some(ToolKind::SimilarImages)
-            && self.covers(ToolKind::SimilarImages)
-            && self.preview.is_empty()
+    fn is_duplicate_scan(&self) -> bool {
+        matches!(
+            self.tool,
+            ToolKind::Duplicates
+                | ToolKind::SimilarImages
+                | ToolKind::SimilarVideos
+                | ToolKind::SameMusic
+        )
+    }
+    pub fn waiting_for_preview(&self, current: Option<ToolKind>) -> bool {
+        current == Some(self.tool) && self.is_duplicate_scan() && self.preview.is_empty()
     }
     pub fn on_page_change(&mut self) {
         self.return_to_list = false;
-        // These matchers may publish just once. A consumed snapshot cannot be fetched again.
-        if !matches!(
-            self.tool,
-            ToolKind::SimilarImages | ToolKind::SimilarVideos | ToolKind::SameMusic
-        ) {
+        // Only the shared space scan can show different lists for the same job.
+        // Single-tool snapshots are consumed once, so keep them until replaced.
+        if self.tool.is_free_space() {
             self.preview.clear();
         }
     }
@@ -98,7 +103,8 @@ impl Job {
             return disksora_engine::i18n::t("stage.start");
         };
         if self.tool.is_free_space()
-            || matches!(self.tool, ToolKind::BrokenFiles | ToolKind::SimilarImages)
+            || self.tool == ToolKind::BrokenFiles
+            || self.is_duplicate_scan()
             || e.message.is_empty()
         {
             crate::labels::stage_label(&e.stage)
@@ -143,12 +149,12 @@ impl Job {
                     .iter()
                     .flat_map(|g| g.files.iter())
                     .take(64)
-                    .map(|f| (f.path.display().to_string(), f.size, String::new()))
+                    .map(|f| (f.path.clone(), f.size, String::new()))
                     .collect(),
                 ToolResult::Flat { items, .. } => items
                     .iter()
                     .take(64)
-                    .map(|f| (f.path.display().to_string(), f.size, f.extra.clone()))
+                    .map(|f| (f.path.clone(), f.size, f.extra.clone()))
                     .collect(),
                 _ => Vec::new(),
             };
@@ -347,27 +353,27 @@ mod tests {
             .recv_timeout(std::time::Duration::from_secs(30))
             .unwrap()
             .unwrap();
-        assert!(job.waiting_for_images(Some(SimilarImages)));
+        assert!(job.waiting_for_preview(Some(SimilarImages)));
         job.on_page_change();
-        assert!(!job.waiting_for_images(None));
-        assert!(!job.waiting_for_images(Some(SimilarVideos)));
+        assert!(!job.waiting_for_preview(None));
+        assert!(!job.waiting_for_preview(Some(SimilarVideos)));
         job.on_page_change();
-        assert!(job.waiting_for_images(Some(SimilarImages)));
+        assert!(job.waiting_for_preview(Some(SimilarImages)));
 
         publish_preview_group(&job.control);
         job.last_preview -= std::time::Duration::from_secs(1);
         assert!(job.preview(SimilarImages));
-        assert!(!job.waiting_for_images(Some(SimilarImages)));
+        assert!(!job.waiting_for_preview(Some(SimilarImages)));
         job.on_page_change();
         job.on_page_change();
         job.last_preview -= std::time::Duration::from_secs(1);
         assert!(!job.preview(SimilarImages));
-        assert_eq!(job.preview[0].0, "first.png");
-        assert!(!job.waiting_for_images(Some(SimilarImages)));
+        assert_eq!(job.preview[0].0, PathBuf::from("first.png"));
+        assert!(!job.waiting_for_preview(Some(SimilarImages)));
     }
 
     #[test]
-    fn navigation_keeps_video_and_music_previews_but_clears_duplicates() {
+    fn navigation_preserves_consumed_previews_until_replaced() {
         use ToolKind::*;
         for tool in [SimilarVideos, SameMusic, Duplicates] {
             // Feed the live channel directly without starting a media scan or requiring FFmpeg.
@@ -385,7 +391,9 @@ mod tests {
                 events: crossbeam_channel::never(),
                 done: crossbeam_channel::never(),
             };
-            assert!(!job.waiting_for_images(Some(tool)));
+            assert!(job.waiting_for_preview(Some(tool)));
+            assert!(!job.waiting_for_preview(None));
+            assert!(!job.waiting_for_preview(Some(SimilarImages)));
             publish_preview_group(&job.control);
             assert!(job.preview(tool));
             assert_eq!(job.preview.len(), 2);
@@ -395,11 +403,8 @@ mod tests {
             job.on_page_change();
             job.last_preview -= std::time::Duration::from_secs(1);
             assert!(!job.preview(tool));
-            if tool == Duplicates {
-                assert!(job.preview.is_empty());
-            } else {
-                assert_eq!(job.preview, displayed, "{tool:?}");
-            }
+            assert_eq!(job.preview, displayed, "{tool:?}");
+            assert!(!job.waiting_for_preview(Some(tool)));
         }
     }
 
@@ -521,7 +526,7 @@ mod tests {
         for &origin in disksora_engine::tools::free_space::free_space_tools() {
             let mut job = start_fixture_scan(origin, &p);
             assert_eq!(job.return_to_list, origin != DiskUsage);
-            assert!(!job.waiting_for_images(Some(SimilarImages)));
+            assert!(!job.waiting_for_preview(Some(origin)));
             job.on_page_change();
             assert!(!job.return_to_list);
             for &page in disksora_engine::tools::free_space::free_space_tools() {

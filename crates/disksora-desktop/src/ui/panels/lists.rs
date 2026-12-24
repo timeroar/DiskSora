@@ -2,6 +2,24 @@ use super::*;
 use disksora_engine::thumb;
 use std::sync::Arc;
 
+impl FileTip {
+    pub(in crate::ui) fn for_row(
+        self,
+        tool: ToolKind,
+        path: &Path,
+    ) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
+        let image = ImageTip::path_for(tool, path);
+        move |_, cx| {
+            let details = FileTip(self.0.clone(), self.1);
+            if let Some(path) = &image {
+                cx.new(|cx| ImageTip::new(path.clone(), details, cx)).into()
+            } else {
+                cx.new(|_| details).into()
+            }
+        }
+    }
+}
+
 struct ImageTip {
     details: FileTip,
     image: Option<Arc<RenderImage>>,
@@ -263,19 +281,11 @@ impl Desktop {
                             modified,
                             crate::labels::localize_tool_extra(entry.detail)
                         );
-                        let image = ImageTip::path_for(tool, entry.path);
                         row()
                             .w_full()
                             .h(px(42.))
                             .id(("file", i))
-                            .tooltip(move |_, cx| {
-                                let details = FileTip(tip.clone(), c);
-                                if let Some(path) = &image {
-                                    cx.new(|cx| ImageTip::new(path.clone(), details, cx)).into()
-                                } else {
-                                    cx.new(|_| details).into()
-                                }
-                            })
+                            .tooltip(FileTip(tip, c).for_row(tool, entry.path))
                             .px_3()
                             .border_b_1()
                             .border_color(c.border)
