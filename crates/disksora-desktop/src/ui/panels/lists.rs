@@ -1,4 +1,83 @@
 use super::*;
+use disksora_engine::thumb;
+use std::sync::Arc;
+
+impl FileTip {
+    pub(in crate::ui) fn for_row(
+        self,
+        tool: ToolKind,
+        path: &Path,
+    ) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
+        let image = ImageTip::path_for(tool, path);
+        move |_, cx| {
+            let details = FileTip(self.0.clone(), self.1);
+            if let Some(path) = &image {
+                cx.new(|cx| ImageTip::new(path.clone(), details, cx)).into()
+            } else {
+                cx.new(|_| details).into()
+            }
+        }
+    }
+}
+
+struct ImageTip {
+    details: FileTip,
+    image: Option<Arc<RenderImage>>,
+}
+
+impl ImageTip {
+    const SIDE: u32 = 192;
+
+    fn path_for(tool: ToolKind, path: &Path) -> Option<PathBuf> {
+        (tool == SimilarImages && thumb::is_image_path(path)).then(|| path.to_owned())
+    }
+
+    fn load(path: &Path) -> Option<Arc<RenderImage>> {
+        let thumb = thumb::load_thumb(path, Self::SIDE).ok()?;
+        crate::media::render(thumb.width, thumb.height, thumb.rgba)
+    }
+
+    fn new(path: PathBuf, details: FileTip, cx: &mut Context<Self>) -> Self {
+        let work = cx
+            .background_executor()
+            .spawn(async move { Self::load(&path) });
+        cx.spawn(async move |weak, cx| {
+            if let Some(image) = work.await {
+                let _ = weak.update(cx, |tip, cx| {
+                    tip.image = Some(image);
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+        cx.on_release(|tip, cx| {
+            if let Some(image) = tip.image.take() {
+                cx.drop_image(image, None);
+            }
+        })
+        .detach();
+        Self {
+            details,
+            image: None,
+        }
+    }
+}
+
+impl Render for ImageTip {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.details
+            .body()
+            .when_some(self.image.as_ref(), |body, image| {
+                body.child(
+                    img(image.clone())
+                        .mt_2()
+                        .w_full()
+                        .h(px(Self::SIDE as f32))
+                        .object_fit(ObjectFit::Contain),
+                )
+            })
+    }
+}
 
 impl Desktop {
     fn index(&self, i: usize) -> usize {
@@ -206,7 +285,7 @@ impl Desktop {
                             .w_full()
                             .h(px(42.))
                             .id(("file", i))
-                            .tooltip(move |_, cx| cx.new(|_| FileTip(tip.clone(), c)).into())
+                            .tooltip(FileTip(tip, c).for_row(tool, entry.path))
                             .px_3()
                             .border_b_1()
                             .border_color(c.border)
@@ -583,5 +662,34 @@ impl Desktop {
             _ => return,
         }
         cx.notify();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ImageTip, SimilarImages, ToolKind};
+    use gpui_kit::size;
+    use std::path::Path;
+
+    #[test]
+    fn only_similar_image_files_get_a_thumbnail() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("sample.PNG");
+        for &tool in ToolKind::all() {
+            assert_eq!(
+                ImageTip::path_for(tool, &path).is_some(),
+                tool == SimilarImages
+            );
+        }
+        assert!(ImageTip::path_for(SimilarImages, Path::new("clip.mp4")).is_none());
+        assert!(ImageTip::load(&path).is_none());
+        std::fs::write(&path, b"invalid").unwrap();
+        assert!(ImageTip::load(&path).is_none());
+        image::RgbImage::new(640, 320).save(&path).unwrap();
+        let image = ImageTip::load(&path).unwrap();
+        assert_eq!(
+            image.size(0),
+            size(ImageTip::SIDE.into(), (ImageTip::SIDE / 2).into())
+        );
     }
 }
