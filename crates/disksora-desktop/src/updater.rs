@@ -25,7 +25,6 @@ fn message(e: Error) -> anyhow::Error {
         t(match e {
             Error::NoAddress => "update.no_address",
             Error::NoCurl => "update.no_curl",
-            Error::AuthRequired => "update.auth_required",
             Error::NoRelease => "update.no_release",
             Error::Network => "update.network",
             Error::InvalidRelease => "update.invalid_release",

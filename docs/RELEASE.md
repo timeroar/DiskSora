@@ -16,6 +16,7 @@ Replace `0.1.6` with the workspace version from `Cargo.toml`. The script rejects
 | --- | --- |
 | `DiskSora-<version>-x64-setup.exe` | Lets you choose a folder (default `Program Files\DiskSora`), reuses the installed path on upgrade, and creates a Start menu shortcut, an optional desktop shortcut, and a Windows uninstall entry. |
 | `DiskSora-<version>-windows-x64-portable.zip` | Extract to a trusted, writable folder. Leave `DiskSora.portable` beside `DiskSora.exe`. |
+| `latest.json` | Public stable update manifest with version, exact filenames and SHA-256 hashes. Regenerate it together with the checksums after signing or repackaging. |
 | `SHA256SUMS` | Lists both package hashes. Recalculate them after signing or repackaging. |
 
 ## Verify Windows setup
@@ -28,9 +29,9 @@ The setup EXE embeds the WPF interface, background artwork, MIT license and NSIS
 
 Open **Settings → General → About and updates**. The updater uses the system curl over HTTPS to check the latest stable release of `timeroar/DiskSora` on request. It accepts only a higher stable semantic version and the matching package type.
 
-Private repositories require read access. When anonymous access fails, Windows can use the saved GitHub login from Git, an existing DPAPI configuration, or `DISKSORA_GITHUB_TOKEN`. Keep credentials out of source files, logs, and packages.
+Publish both packages, `latest.json` and `SHA256SUMS` on the same public stable release. Verify that https://github.com/timeroar/DiskSora/releases/latest/download/latest.json works anonymously. The client reads the manifest once and downloads the selected file from the corresponding version tag. It does not use the GitHub API or local credentials. Releases without a public manifest cannot serve these clients.
 
-After the user confirms, DiskSora downloads the package and checks it against `SHA256SUMS`. It discards failed downloads. The user can save a verified package for later or apply it immediately.
+After the user confirms, DiskSora downloads the package and checks it against the hash in `latest.json`. It discards failed downloads. The user can save a verified package for later or apply it immediately.
 
 - The installed edition opens the setup window and exits. If the user cancels setup, they can reopen the previous version.
 - The portable edition reads only `DiskSora.exe` from the ZIP root. It keeps settings and cache, saves the previous executable as `DiskSora.exe.previous`, and attempts to restore it if the new process fails to launch. The next update replaces this backup. Close all instances before manually restoring the backup. The `--portable` flag still works.
@@ -60,6 +61,6 @@ ZIP to refresh notices and sources alongside the updated executable.
 
 ## Create a release draft
 
-Enable `DISKSORA_RELEASE_ENABLED` only after the maintainer approves the release. A trusted maintainer can then push a `v<version>` tag matching the workspace version. The [Windows workflow](../.github/workflows/release.yml) builds and checks both packages, then uploads them and `SHA256SUMS` to a GitHub Release draft.
+Enable `DISKSORA_RELEASE_ENABLED` only after the maintainer approves the release. A trusted maintainer can then push a `v<version>` tag matching the workspace version. The [Windows workflow](../.github/workflows/release.yml) builds and checks both packages, then uploads them with `latest.json` and `SHA256SUMS` to a GitHub Release draft.
 
 Write the title and release notes in English. Review generated notes for untranslated PR titles, describe changes visible to users, and call out migration steps or known limitations. Check the files, signatures, and hashes before publishing a stable release. Drafts and prereleases are excluded from update checks.
